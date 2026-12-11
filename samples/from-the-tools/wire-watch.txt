@@ -1,0 +1,131 @@
+[20 Jan 08:20] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 08:20] 10.0.0.22: T1046 Network Service Discovery (Discovery)  (flagged by rules, classifier)
+    why: One host tried a large number of ports, and most got no answer.
+    next: Find out what ran the scan on that host, and whether anyone there asked for it.
+[20 Jan 08:20] 10.0.0.25: T1048 Exfiltration Over Alternative Protocol (Exfiltration)  (flagged by rules, classifier, anomaly)
+    why: Tens of megabytes went out to an address the network rarely talks to.
+    next: Find which process sent it, and what files it touched just before.
+[20 Jan 08:20] 10.0.0.35: T1110.001 Brute Force: Password Guessing (Credential Access)  (flagged by rules, classifier, anomaly)
+    why: Many short, same-sized logins to SSH from one host within minutes.
+    next: Check the SSH server's log for failed logins, then for a success after them.
+[20 Jan 08:25] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 08:25] 10.0.0.35: T1110.001 Brute Force: Password Guessing (Credential Access)  (flagged by rules, classifier, anomaly)
+    why: Many short, same-sized logins to SSH from one host within minutes.
+    next: Check the SSH server's log for failed logins, then for a success after them.
+[20 Jan 08:35] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 08:35] 10.0.0.26: T1046 Network Service Discovery (Discovery)  (flagged by rules, classifier, anomaly)
+    why: One host tried a large number of ports, and most got no answer.
+    next: Find out what ran the scan on that host, and whether anyone there asked for it.
+[20 Jan 08:35] 10.0.0.36: T1048 Exfiltration Over Alternative Protocol (Exfiltration)  (flagged by classifier, anomaly)
+    why: Tens of megabytes went out to an address the network rarely talks to.
+    next: Find which process sent it, and what files it touched just before.
+[20 Jan 08:40] 10.0.0.26: T1046 Network Service Discovery (Discovery)  (flagged by rules, classifier, anomaly)
+    why: One host tried a large number of ports, and most got no answer.
+    next: Find out what ran the scan on that host, and whether anyone there asked for it.
+[20 Jan 08:40] 10.0.0.36: T1048 Exfiltration Over Alternative Protocol (Exfiltration)  (flagged by rules, classifier, anomaly)
+    why: Tens of megabytes went out to an address the network rarely talks to.
+    next: Find which process sent it, and what files it touched just before.
+[20 Jan 08:45] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 08:45] 10.0.0.17: T1110.001 Brute Force: Password Guessing (Credential Access)  (flagged by rules, classifier, anomaly)
+    why: Many short, same-sized logins to SSH from one host within minutes.
+    next: Check the SSH server's log for failed logins, then for a success after them.
+[20 Jan 08:50] 10.0.0.17: T1110.001 Brute Force: Password Guessing (Credential Access)  (flagged by rules, classifier, anomaly)
+    why: Many short, same-sized logins to SSH from one host within minutes.
+    next: Check the SSH server's log for failed logins, then for a success after them.
+[20 Jan 08:55] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 08:55] 10.0.0.14: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:00] 10.0.0.36: T1046 Network Service Discovery (Discovery)  (flagged by rules, classifier, anomaly)
+    why: One host tried a large number of ports, and most got no answer.
+    next: Find out what ran the scan on that host, and whether anyone there asked for it.
+[20 Jan 09:05] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:05] 10.0.0.14: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:10] 10.0.0.24: T1071.004 Application Layer Protocol: DNS (Command and Control)  (flagged by rules, classifier, anomaly)
+    why: Long, random-looking DNS names, many under one domain.
+    next: List the domain's lookups from that host; normal sites do not need 50-character names.
+[20 Jan 09:10] 10.0.0.32: T1071.004 Application Layer Protocol: DNS (Command and Control)  (flagged by rules, classifier)
+    why: Long, random-looking DNS names, many under one domain.
+    next: List the domain's lookups from that host; normal sites do not need 50-character names.
+[20 Jan 09:15] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:15] 10.0.0.14: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:15] 10.0.0.24: T1071.004 Application Layer Protocol: DNS (Command and Control)  (flagged by rules, classifier, anomaly)
+    why: Long, random-looking DNS names, many under one domain.
+    next: List the domain's lookups from that host; normal sites do not need 50-character names.
+[20 Jan 09:15] 10.0.0.32: T1071.004 Application Layer Protocol: DNS (Command and Control)  (flagged by rules, classifier, anomaly)
+    why: Long, random-looking DNS names, many under one domain.
+    next: List the domain's lookups from that host; normal sites do not need 50-character names.
+[20 Jan 09:15] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:20] 10.0.0.19: T1110.001 Brute Force: Password Guessing (Credential Access)  (flagged by classifier, anomaly)
+    why: Many short, same-sized logins to SSH from one host within minutes.
+    next: Check the SSH server's log for failed logins, then for a success after them.
+[20 Jan 09:20] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:25] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:25] 10.0.0.14: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:25] 10.0.0.19: T1110.001 Brute Force: Password Guessing (Credential Access)  (flagged by rules, classifier, anomaly)
+    why: Many short, same-sized logins to SSH from one host within minutes.
+    next: Check the SSH server's log for failed logins, then for a success after them.
+[20 Jan 09:25] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:30] 10.0.0.19: T1110.001 Brute Force: Password Guessing (Credential Access)  (flagged by rules, classifier, anomaly)
+    why: Many short, same-sized logins to SSH from one host within minutes.
+    next: Check the SSH server's log for failed logins, then for a success after them.
+[20 Jan 09:30] 10.0.0.32: T1071.004 Application Layer Protocol: DNS (Command and Control)  (flagged by rules, classifier, anomaly)
+    why: Long, random-looking DNS names, many under one domain.
+    next: List the domain's lookups from that host; normal sites do not need 50-character names.
+[20 Jan 09:30] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:35] 10.0.0.11: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:35] 10.0.0.14: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:35] 10.0.0.32: T1071.004 Application Layer Protocol: DNS (Command and Control)  (flagged by rules, classifier, anomaly)
+    why: Long, random-looking DNS names, many under one domain.
+    next: List the domain's lookups from that host; normal sites do not need 50-character names.
+[20 Jan 09:35] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:40] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:45] 10.0.0.14: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:45] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+[20 Jan 09:50] 10.0.0.36: T1071.001 Application Layer Protocol: Web Protocols (Command and Control)  (flagged by rules, classifier)
+    why: The host called the same outside address on a steady clock.
+    next: Look up the address, and compare it with software that is meant to check in, like updaters.
+
+43 alerts from 720 host windows (needing at least 2 detector(s) to agree).

@@ -1,0 +1,2 @@
+{"schema": "defence-alert/1", "tool": "web-guard", "layer": "web", "time": "", "severity": "medium", "title": "No Content-Security-Policy", "technique": "", "host": "lt-32", "user": "", "ip": "", "entity": "https://lt-32.acme.example/", "evidence": "", "next_step": ""}
+{"schema": "defence-alert/1", "tool": "web-guard", "layer": "web", "time": "", "severity": "medium", "title": "No Content-Security-Policy", "technique": "", "host": "lt-00", "user": "", "ip": "", "entity": "https://lt-00.acme.example/", "evidence": "", "next_step": ""}

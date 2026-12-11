@@ -1,0 +1,388 @@
+{
+ "tools": [
+  {
+   "tool": "Wire-Watch",
+   "layer": "network",
+   "sees": "flow records (CSV)",
+   "repo": "devadd2105-max/Wire-Watch",
+   "page": "https://devadd2105-max.github.io/Wire-Watch/",
+   "results": [
+    "0.90 F1 for the classifier (2 unseen test days)",
+    "0 false alarms from the rules (5,759 host windows)",
+    "0.92 vs 0.08 anomaly detector vs classifier on an attack it never trained on (DNS tunnelling recall)"
+   ],
+   "limits": [
+    "The data is simulated",
+    "Beacons need history",
+    "Window-level, not packet-level"
+   ],
+   "techniques": [
+    "T1046",
+    "T1048",
+    "T1071.001",
+    "T1071.004",
+    "T1110.001"
+   ]
+  },
+  {
+   "tool": "Packet-Trail",
+   "layer": "network",
+   "sees": "packet captures (pcap, pcapng)",
+   "repo": "devadd2105-max/Packet-Trail",
+   "page": "https://devadd2105-max.github.io/Packet-Trail/",
+   "results": [
+    "108/109 attacks found (on 40 held-out practice days)",
+    "2,556 public captures (Wireshark test suite, no crashes)",
+    "2,533 match dpkt (of 2,549 files compared)"
+   ],
+   "limits": [
+    "Encrypted traffic (HTTPS, SSH) shows only sizes, timing and the TLS server name",
+    "TCP streams are rebuilt in order and stop at the first missing piece rather than guessing.",
+    "MPLS, pseudowire and most tunnels are not decoded.",
+    "The simulator and the rules were written by the same person, so the practice scores are an upper bound."
+   ],
+   "techniques": [
+    "T1018",
+    "T1040",
+    "T1046",
+    "T1048",
+    "T1071.001",
+    "T1071.004",
+    "T1105",
+    "T1110",
+    "T1557.002"
+   ]
+  },
+  {
+   "tool": "Firewall-Lint",
+   "layer": "network",
+   "sees": "firewall rules (iptables-save)",
+   "repo": "devadd2105-max/Firewall-Lint",
+   "page": "https://devadd2105-max.github.io/Firewall-Lint/",
+   "results": [
+    "0 claims disproved (of 1,993 on 100 held-out rulesets)",
+    "428/428 planted mistakes (found on held-out rulesets)",
+    "20,000 damaged files (no unhandled errors)"
+   ],
+   "limits": [
+    "The verifier tests many packets, not every packet, so \"0 disproved\" is strong evidence, not proof.",
+    "Only the filter table is checked for mistakes",
+    "Interfaces are compared by name and + prefix only, so a rule hidden by an eth0 rule plus an eth1 rule is missed.",
+    "Rules after a jump to a user chain are never called hidden, because the user chain may send packets back.",
+    "\"Too broad\" cannot know your network",
+    "The practice rulesets were written by the same person as the checks, so planted-mistake scores are an upper bound"
+   ],
+   "techniques": []
+  },
+  {
+   "tool": "Domain-Sift",
+   "layer": "dns",
+   "sees": "DNS logs",
+   "repo": "devadd2105-max/Domain-Sift",
+   "page": "https://devadd2105-max.github.io/Domain-Sift/",
+   "results": [
+    "77% malware names caught (17 families, public test split)",
+    "59% unseen families (8 families never trained on)",
+    "1.1% normal names flagged (of 17,779 held-out names)"
+   ],
+   "limits": [
+    "Malware that builds names from a dictionary is mostly invisible to it",
+    "The normal names come from sites that chose to be on Chrome's HTTPS list, which leans towards government, company and personal sites",
+    "A 1% false-alarm rate per name is why it judges machines rather than single names",
+    "Malware that tries only a few names a day, or whose names mostly resolve, stays under the machine rule."
+   ],
+   "techniques": [
+    "T1568.002"
+   ]
+  },
+  {
+   "tool": "Mail-Trace",
+   "layer": "email",
+   "sees": "saved emails (.eml)",
+   "repo": "devadd2105-max/Mail-Trace",
+   "page": "https://devadd2105-max.github.io/Mail-Trace/",
+   "results": [
+    "623/623 phishing flagged (held-out practice emails)",
+    "0/577 false alarms (on normal practice emails)",
+    "70 public emails (CPython and mail-parser tests, no crashes)"
+   ],
+   "limits": [
+    "The registrable part of a domain comes from a short built-in list, not the full public suffix list, so some country domains are grouped wrongly.",
+    "Only the top Authentication-Results line is trusted",
+    "ZIPs are listed but not opened, and other archives (RAR, 7z) are not looked into at all.",
+    "It does not look up anything online: no domain age, no reputation lists, no link following."
+   ],
+   "techniques": [
+    "T1027.013",
+    "T1036",
+    "T1036.007",
+    "T1036.008",
+    "T1566",
+    "T1566.001",
+    "T1566.002",
+    "T1583.001"
+   ]
+  },
+  {
+   "tool": "Safe-Triage",
+   "layer": "endpoint",
+   "sees": "Windows programs (PE files), never run",
+   "repo": "devadd2105-max/Safe-Triage",
+   "page": "https://devadd2105-max.github.io/Safe-Triage/",
+   "results": [
+    "24/24 real Windows files where the parser matches pefile (sections, imports, entry point)",
+    "6,000 damaged files analysed with no crashes",
+    "0 of 24 real harmless programs called suspicious"
+   ],
+   "limits": [
+    "DebuggerCheck is noisy",
+    "Imports can be hidden",
+    "No real malware was used",
+    "Signatures are only noted as present; Safe-Triage does not check whether a signature is valid."
+   ],
+   "techniques": [
+    "T1027.002",
+    "T1055"
+   ]
+  },
+  {
+   "tool": "File-Sentry",
+   "layer": "endpoint",
+   "sees": "file system snapshots and changes",
+   "repo": "devadd2105-max/File-Sentry",
+   "page": "https://devadd2105-max.github.io/File-Sentry/",
+   "results": [
+    "181/190 held-out attacks caught (19 ATT&CK techniques)",
+    "0/200 normal days alerted (updates, rotation, backups)",
+    "161,667 real files checked (its own cloud computer)"
+   ],
+   "limits": [
+    "Keep the baseline where the machine cannot change it",
+    "It only sees files",
+    "The watch list covers the common Linux places, not every one: other shells, Git hooks, Python start-up files and browser extensions are not on it.",
+    "Anything under the ransomware threshold (10 files) or that leaves each file's first 4 KB readable is missed.",
+    "Every change to a persistence place is reported, including your own"
+   ],
+   "techniques": [
+    "T1037.004",
+    "T1053.002",
+    "T1053.003",
+    "T1053.006",
+    "T1098",
+    "T1098.004",
+    "T1105",
+    "T1136.001",
+    "T1222.002",
+    "T1486",
+    "T1505.003",
+    "T1543.002",
+    "T1546.004",
+    "T1546.017",
+    "T1547.006",
+    "T1547.013",
+    "T1548.001",
+    "T1548.003",
+    "T1554",
+    "T1556",
+    "T1556.003",
+    "T1565.001",
+    "T1574.006"
+   ]
+  },
+  {
+   "tool": "Harden-Check",
+   "layer": "host-config",
+   "sees": "a Linux machine's settings",
+   "repo": "devadd2105-max/Harden-Check",
+   "page": "https://devadd2105-max.github.io/Harden-Check/",
+   "results": [
+    "19,000/19,000 SSH settings match sshd -T (1,000 held-out random configs)",
+    "1,047/1,050 planted mistakes found (500 held-out machines)",
+    "0/500 machines with a wrong fail (with harmless twists)"
+   ],
+   "limits": [
+    "It reads settings; it does not test them",
+    "PAM @include lines are not followed, and only common-auth, system-auth and password-auth are read.",
+    "Kernel defaults differ between distributions and kernel builds",
+    "Passwordless sudo is only flagged for ALL",
+    "A firewall run outside the machine (a cloud security group, the router) counts as no firewall."
+   ],
+   "techniques": [
+    "T1003",
+    "T1003.008",
+    "T1005",
+    "T1021",
+    "T1021.004",
+    "T1040",
+    "T1046",
+    "T1053.003",
+    "T1055.008",
+    "T1068",
+    "T1078",
+    "T1078.001",
+    "T1078.003",
+    "T1082",
+    "T1090",
+    "T1105",
+    "T1110",
+    "T1110.001",
+    "T1133",
+    "T1136.001",
+    "T1190",
+    "T1203",
+    "T1210",
+    "T1499.002",
+    "T1548.003",
+    "T1552.004",
+    "T1556",
+    "T1557",
+    "T1563.001",
+    "T1572",
+    "T1574",
+    "T1602.001"
+   ]
+  },
+  {
+   "tool": "Access-Audit",
+   "layer": "identity",
+   "sees": "sign-in logs and account lists",
+   "repo": "devadd2105-max/Access-Audit",
+   "page": "https://devadd2105-max.github.io/Access-Audit/",
+   "results": [
+    "204/204 planted attacks caught (held-out practice organisations)",
+    "0/100 normal fortnights with a warning (medium or high)",
+    "7/7 accounts in a real recorded spray (OTRF lab recording)"
+   ],
+   "limits": [
+    "Misses: slow spray: one guess every 50 minutes for a day",
+    "Misses: spray from 30 addresses, one guess each",
+    "Misses: stolen password used through a proxy in the same city",
+    "Misses: spray from inside the office, at a busy hour",
+    "Misses: mfa prompt approved after only 3 refusals",
+    "Misses: 9 guesses an hour, just under the limit"
+   ],
+   "techniques": [
+    "T1078",
+    "T1110.001",
+    "T1110.003",
+    "T1110.004",
+    "T1621"
+   ]
+  },
+  {
+   "tool": "Log-Lens",
+   "layer": "identity",
+   "sees": "SSH and web server logs",
+   "repo": "devadd2105-max/Log-Lens",
+   "page": "https://devadd2105-max.github.io/Log-Lens/",
+   "results": [
+    "0 false alarms across all five techniques (10 days not used to write the rules)",
+    "100/110 attacks caught (the 10 missed are the slow guesser)",
+    "6 of 16 hand-written evasions caught (the honest weak spot)"
+   ],
+   "limits": [
+    "The simulator and the rules share a blind spot",
+    "Signatures also flag harmless text",
+    "One change was made after testing",
+    "Only GET query strings are logged by web servers, so payloads in POST bodies or headers are invisible here.",
+    "A shared address (a school or office behind one public IP) can look like spraying."
+   ],
+   "techniques": [
+    "T1078",
+    "T1110.001",
+    "T1110.003",
+    "T1190",
+    "T1595.002"
+   ]
+  },
+  {
+   "tool": "Secret-Sweep",
+   "layer": "code",
+   "sees": "code and config files",
+   "repo": "devadd2105-max/Secret-Sweep",
+   "page": "https://devadd2105-max.github.io/Secret-Sweep/",
+   "results": [
+    "1,434/1,434 planted secrets found (100 held-out practice projects)",
+    "0 false alarms (on those 100 projects)",
+    "0 high on real code (Python's library and 29 of my repos)"
+   ],
+   "limits": [
+    "It reads text only",
+    "It cannot tell whether a key still works",
+    "It finds secrets someone left by mistake",
+    "With --git it reads up to 2,000 commits"
+   ],
+   "techniques": [
+    "T1552.001",
+    "T1552.004"
+   ]
+  },
+  {
+   "tool": "Dep-Audit",
+   "layer": "dependencies",
+   "sees": "lock files and requirements",
+   "repo": "devadd2105-max/Dep-Audit",
+   "page": "https://devadd2105-max.github.io/Dep-Audit/",
+   "results": [
+    "221/221 npm audit advisories matched (OWASP NodeGoat)",
+    "4,735/4,735 bad pins found (held-out practice projects)",
+    "2.6M version checks agreeing with OSV (97.4% of held-out checks)"
+   ],
+   "limits": [
+    "It knows only what OSV knows, as of the day the copy was built",
+    "No lock file, no answer",
+    "Only what the files declare",
+    "No reachability",
+    "Backported fixes look unfixed",
+    "Python and JavaScript only"
+   ],
+   "techniques": [
+    "T1195.001"
+   ]
+  },
+  {
+   "tool": "Web-Guard",
+   "layer": "web",
+   "sees": "saved responses and certificates",
+   "repo": "devadd2105-max/Web-Guard",
+   "page": "https://devadd2105-max.github.io/Web-Guard/",
+   "results": [
+    "388/390 planted weaknesses found (held-out practice sites)",
+    "0/354 healthy sites warned (held-out practice sites)",
+    "11/14 badssl.com bad certificates caught (19/19 good ones quiet)"
+   ],
+   "limits": [
+    "Only what you saved",
+    "No revocation or Certificate Transparency",
+    "No signature check",
+    "No TLS protocol or cipher check",
+    "CSP is judged by its sources, not by what those sources host",
+    "CORS echo needs the request's Origin"
+   ],
+   "techniques": [
+    "T1539",
+    "T1553.004",
+    "T1557"
+   ]
+  },
+  {
+   "tool": "ATTACK-Assistant",
+   "layer": "intel",
+   "sees": "questions about attacker behaviour",
+   "repo": "devadd2105-max/ATTACK-Assistant",
+   "page": "https://devadd2105-max.github.io/ATTACK-Assistant/",
+   "results": [
+    "706 Enterprise techniques searched (MITRE data dated 4 Nov 2026)",
+    "26/30 test questions with the right technique family in the top 5",
+    "23/30 with the exact technique in the top 5"
+   ],
+   "limits": [
+    "The hybrid method did not beat plain BM25 on the test set",
+    "The exact sub-technique is hard",
+    "Keywords miss meaning",
+    "The off-topic cut-off is blunt"
+   ],
+   "techniques": []
+  }
+ ]
+}

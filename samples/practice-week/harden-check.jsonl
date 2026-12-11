@@ -1,0 +1,2 @@
+{"schema": "defence-alert/1", "tool": "harden-check", "layer": "host-config", "time": "", "severity": "medium", "title": "SSH allows password sign-in", "technique": "T1110", "host": "web-01", "user": "", "ip": "", "entity": "PasswordAuthentication yes", "evidence": "", "next_step": ""}
+{"schema": "defence-alert/1", "tool": "harden-check", "layer": "host-config", "time": "", "severity": "medium", "title": "SSH allows password sign-in", "technique": "T1110", "host": "srv-28", "user": "", "ip": "", "entity": "PasswordAuthentication yes", "evidence": "", "next_step": ""}

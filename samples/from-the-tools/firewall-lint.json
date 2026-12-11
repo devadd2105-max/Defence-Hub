@@ -1,0 +1,122 @@
+{
+  "file": "samples/office.rules",
+  "rules": 14,
+  "policies": {
+    "filter/INPUT": "ACCEPT",
+    "filter/FORWARD": "DROP",
+    "filter/OUTPUT": "ACCEPT"
+  },
+  "warnings": [],
+  "findings": [
+    {
+      "kind": "default allow",
+      "severity": "high",
+      "where": "filter/INPUT",
+      "rule": null,
+      "line": null,
+      "because_of": null,
+      "message": "The INPUT chain lets in anything no rule mentions (policy ACCEPT, and no final drop rule).",
+      "fix": "Set the policy to DROP (`iptables -P INPUT DROP`) after allowing what you need, or end the chain with `-j DROP`."
+    },
+    {
+      "kind": "shadowed",
+      "severity": "high",
+      "where": "filter/INPUT rule 5 (line 10)",
+      "rule": "-A INPUT -s 203.0.113.0/24 -p tcp -m tcp --dport 22 -m comment --comment \"block the scanner range\" -j DROP",
+      "line": 10,
+      "because_of": "-A INPUT -p tcp -m tcp --dport 22 -j ACCEPT",
+      "message": "Never used: rule 4 (ACCEPT) already matches every packet this DROP rule would.",
+      "fix": "Move it above rule 4, or delete it if rule 4 is what you meant."
+    },
+    {
+      "kind": "too broad",
+      "severity": "high",
+      "where": "filter/INPUT rule 8 (line 13)",
+      "rule": "-A INPUT -p tcp -m tcp --dport 3306 -j ACCEPT",
+      "line": 13,
+      "because_of": null,
+      "message": "Opens MySQL (3306) to the whole internet.",
+      "fix": "Limit it with -s to the addresses that need it (an office range or a VPN), or put it behind a VPN."
+    },
+    {
+      "kind": "too broad",
+      "severity": "high",
+      "where": "filter/FORWARD rule 2 (line 19)",
+      "rule": "-A FORWARD -p tcp -m tcp --dport 1000:65535 -j ACCEPT",
+      "line": 19,
+      "because_of": null,
+      "message": "Opens Remote Desktop (3389), VNC (5900), MySQL (3306), PostgreSQL (5432), SQL Server (1433) to the whole internet. The rule opens 64536 ports in total.",
+      "fix": "Limit it with -s to the addresses that need it (an office range or a VPN), or put it behind a VPN."
+    },
+    {
+      "kind": "no return traffic",
+      "severity": "medium",
+      "where": "filter/FORWARD",
+      "rule": null,
+      "line": null,
+      "because_of": null,
+      "message": "No rule in FORWARD accepts ESTABLISHED,RELATED traffic, so replies to connections it forwards will be dropped by the DROP policy.",
+      "fix": "Add `-A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT` near the top."
+    },
+    {
+      "kind": "too broad",
+      "severity": "medium",
+      "where": "filter/INPUT rule 4 (line 9)",
+      "rule": "-A INPUT -p tcp -m tcp --dport 22 -j ACCEPT",
+      "line": 9,
+      "because_of": null,
+      "message": "Opens SSH (22) to the whole internet.",
+      "fix": "Limit it with -s to the addresses that need it (an office range or a VPN), or put it behind a VPN."
+    },
+    {
+      "kind": "redundant",
+      "severity": "low",
+      "where": "filter/INPUT rule 2 (line 7)",
+      "rule": "-A INPUT -p tcp -m tcp --dport 80 -j ACCEPT",
+      "line": 7,
+      "because_of": "-A INPUT -p tcp -m multiport --dports 80,443,8080 -j ACCEPT",
+      "message": "Not needed: rule 6 further down does the same thing for every packet this rule matches, and nothing in between treats them differently.",
+      "fix": "Delete it, unless you keep it on purpose to make the order clearer."
+    },
+    {
+      "kind": "redundant",
+      "severity": "low",
+      "where": "filter/INPUT rule 3 (line 8)",
+      "rule": "-A INPUT -p tcp -m tcp --dport 443 -j ACCEPT",
+      "line": 8,
+      "because_of": "-A INPUT -p tcp -m multiport --dports 80,443,8080 -j ACCEPT",
+      "message": "Not needed: rule 6 further down does the same thing for every packet this rule matches, and nothing in between treats them differently.",
+      "fix": "Delete it, unless you keep it on purpose to make the order clearer."
+    },
+    {
+      "kind": "redundant",
+      "severity": "low",
+      "where": "filter/INPUT rule 7 (line 12)",
+      "rule": "-A INPUT -s 192.168.10.0/24 -p tcp -m tcp --dport 3306 -j ACCEPT",
+      "line": 12,
+      "because_of": "-A INPUT -p tcp -m tcp --dport 3306 -j ACCEPT",
+      "message": "Not needed: rule 8 further down does the same thing for every packet this rule matches, and nothing in between treats them differently.",
+      "fix": "Delete it, unless you keep it on purpose to make the order clearer."
+    },
+    {
+      "kind": "redundant",
+      "severity": "low",
+      "where": "filter/INPUT rule 9 (line 14)",
+      "rule": "-A INPUT -s 192.168.10.0/24 -p tcp -m tcp --dport 445 -j ACCEPT",
+      "line": 14,
+      "because_of": "-A INPUT -s 192.168.10.0/24 -j ACCEPT",
+      "message": "Not needed: rule 11 further down does the same thing for every packet this rule matches, and nothing in between treats them differently.",
+      "fix": "Delete it, unless you keep it on purpose to make the order clearer."
+    },
+    {
+      "kind": "redundant",
+      "severity": "low",
+      "where": "filter/INPUT rule 10 (line 15)",
+      "rule": "-A INPUT -s 192.168.10.0/24 -p udp -m udp --dport 161 -j ACCEPT",
+      "line": 15,
+      "because_of": "-A INPUT -s 192.168.10.0/24 -j ACCEPT",
+      "message": "Not needed: rule 11 further down does the same thing for every packet this rule matches, and nothing in between treats them differently.",
+      "fix": "Delete it, unless you keep it on purpose to make the order clearer."
+    }
+  ]
+}

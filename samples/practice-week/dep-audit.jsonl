@@ -1,0 +1,1 @@
+{"schema": "defence-alert/1", "tool": "dep-audit", "layer": "dependencies", "time": "", "severity": "high", "title": "django 3.2.0 has 31 known flaws", "technique": "", "host": "lt-11", "user": "", "ip": "", "entity": "PyPI:django@3.2.0", "evidence": "", "next_step": ""}

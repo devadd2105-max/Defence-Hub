@@ -1,0 +1,516 @@
+[
+ {
+  "file": "console_hello.exe",
+  "size": 2048,
+  "md5": "7c899d6fa6e1da4dbbce13a02e504040",
+  "sha1": "c5757e13cd140c9bb054cd4b021da9e4e8d5736b",
+  "sha256": "d7c21f398fd58aaf1aa88185138f4e58c501817fd1fcae0bee5f7ed2a616a9b5",
+  "entropy": 1.06,
+  "iocs": {},
+  "string_count": 9,
+  "kind": "program, x64, Windows console",
+  "built": "2026-06-01 00:00 UTC",
+  "imphash": "7d97316cfdc814ab622aee982927842d",
+  "signed": false,
+  "sections": [
+   {
+    "name": ".text",
+    "vaddr": 4096,
+    "vsize": 16,
+    "raw_ptr": 512,
+    "raw_size": 512,
+    "flags": 1610612768,
+    "entropy": 0.21,
+    "perms": "R-X"
+   },
+   {
+    "name": ".data",
+    "vaddr": 8192,
+    "vsize": 32,
+    "raw_ptr": 1024,
+    "raw_size": 512,
+    "flags": 3221225536,
+    "entropy": 0.54,
+    "perms": "RW-"
+   },
+   {
+    "name": ".rdata",
+    "vaddr": 12288,
+    "vsize": 159,
+    "raw_ptr": 1536,
+    "raw_size": 512,
+    "flags": 1073741888,
+    "entropy": 1.06,
+    "perms": "R--"
+   }
+  ],
+  "imports": {
+   "kernel32.dll": [
+    "GetStdHandle",
+    "WriteFile",
+    "ExitProcess"
+   ]
+  },
+  "findings": [],
+  "matches": [],
+  "score": 0,
+  "verdict": "looks ordinary"
+ },
+ {
+  "file": "downloader_lookalike.exe",
+  "size": 2048,
+  "md5": "566cb62e05d2d227b0b2408db77b7b8f",
+  "sha1": "8c8ea067f94ac9f8764e1837409d148e8deb3872",
+  "sha256": "75569af3bf6e0c8df65951136a86e027a4f90b6527b6f0a8fcac496bc1856092",
+  "entropy": 1.894,
+  "iocs": {
+   "url": [
+    "http://update.example.invalid/patch.bin"
+   ],
+   "registry": [
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+   ],
+   "path": [
+    "C:\\Users\\Public\\patch.exe"
+   ]
+  },
+  "string_count": 17,
+  "kind": "program, x64, Windows console",
+  "built": "2026-06-01 00:00 UTC",
+  "imphash": "36155accdf48a13162bd1c01a3b5abc5",
+  "signed": false,
+  "sections": [
+   {
+    "name": ".text",
+    "vaddr": 4096,
+    "vsize": 16,
+    "raw_ptr": 512,
+    "raw_size": 512,
+    "flags": 1610612768,
+    "entropy": 0.21,
+    "perms": "R-X"
+   },
+   {
+    "name": ".data",
+    "vaddr": 8192,
+    "vsize": 139,
+    "raw_ptr": 1024,
+    "raw_size": 512,
+    "flags": 3221225536,
+    "entropy": 2.07,
+    "perms": "RW-"
+   },
+   {
+    "name": ".rdata",
+    "vaddr": 12288,
+    "vsize": 378,
+    "raw_ptr": 1536,
+    "raw_size": 512,
+    "flags": 1073741888,
+    "entropy": 2.47,
+    "perms": "R--"
+   }
+  ],
+  "imports": {
+   "kernel32.dll": [
+    "ExitProcess"
+   ],
+   "urlmon.dll": [
+    "URLDownloadToFileA"
+   ],
+   "shell32.dll": [
+    "ShellExecuteA"
+   ],
+   "advapi32.dll": [
+    "RegOpenKeyExA",
+    "RegSetValueExA"
+   ]
+  },
+  "findings": [],
+  "matches": [
+   {
+    "rule": "DownloadAndRun",
+    "technique": "T1105",
+    "description": "Can download a file and start it",
+    "evidence": [
+     "urlmon.dll!URLDownloadToFile",
+     "shell32.dll!ShellExecute",
+     "$url = \"http://\" nocase"
+    ]
+   },
+   {
+    "rule": "RunKeyPersistence",
+    "technique": "T1547.001",
+    "description": "Mentions the Windows Run key and can write to the registry",
+    "evidence": [
+     "advapi32.dll!RegSetValueEx",
+     "$run = \"CurrentVersion\\\\Run\" nocase"
+    ]
+   },
+   {
+    "rule": "CommandShell",
+    "technique": "T1059.003",
+    "description": "Contains a command line that runs cmd.exe",
+    "evidence": [
+     "$a = \"cmd.exe /c\" nocase"
+    ]
+   }
+  ],
+  "score": 6,
+  "verdict": "suspicious: examine in a sandbox before trusting it"
+ },
+ {
+  "file": "injector_lookalike.exe",
+  "size": 2048,
+  "md5": "9face11e12ddb7afef448b9c25158346",
+  "sha1": "8dc15f8abc7829f803c50b1919ff2c0719afd5a0",
+  "sha256": "228d53f4acc5cd53814572d85f309c2c1215cb3edeab44617736ec1da7a07a55",
+  "entropy": 1.19,
+  "iocs": {},
+  "string_count": 11,
+  "kind": "program, x64, Windows console",
+  "built": "2026-06-01 00:00 UTC",
+  "imphash": "d9965c16eddbb454124482e8130d688b",
+  "signed": false,
+  "sections": [
+   {
+    "name": ".text",
+    "vaddr": 4096,
+    "vsize": 16,
+    "raw_ptr": 512,
+    "raw_size": 512,
+    "flags": 1610612768,
+    "entropy": 0.21,
+    "perms": "R-X"
+   },
+   {
+    "name": ".data",
+    "vaddr": 8192,
+    "vsize": 12,
+    "raw_ptr": 1024,
+    "raw_size": 512,
+    "flags": 3221225536,
+    "entropy": 0.21,
+    "perms": "RW-"
+   },
+   {
+    "name": ".rdata",
+    "vaddr": 12288,
+    "vsize": 239,
+    "raw_ptr": 1536,
+    "raw_size": 512,
+    "flags": 1073741888,
+    "entropy": 1.77,
+    "perms": "R--"
+   }
+  ],
+  "imports": {
+   "kernel32.dll": [
+    "OpenProcess",
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "CreateRemoteThread",
+    "CloseHandle"
+   ]
+  },
+  "findings": [],
+  "matches": [
+   {
+    "rule": "ProcessInjection",
+    "technique": "T1055",
+    "description": "Can open another process, write into its memory and start a thread there",
+    "evidence": [
+     "kernel32.dll!OpenProcess",
+     "kernel32.dll!VirtualAllocEx",
+     "kernel32.dll!WriteProcessMemory",
+     "kernel32.dll!CreateRemoteThread"
+    ]
+   }
+  ],
+  "score": 2,
+  "verdict": "looks ordinary"
+ },
+ {
+  "file": "keylogger_lookalike.exe",
+  "size": 2048,
+  "md5": "0e9bb8284cc3f1e4cb5d01966043ee6a",
+  "sha1": "d54ba3001f40c6e823bd792bb96fb0627b64ef35",
+  "sha256": "86904e9a629a338b7b7bbf1eacbee0166df94cb0a74db1a70dffbf737c461488",
+  "entropy": 1.415,
+  "iocs": {},
+  "string_count": 14,
+  "kind": "program, x64, Windows console",
+  "built": "2026-06-01 00:00 UTC",
+  "imphash": "df8c27094da1560e2c7c17ea0e84dbe7",
+  "signed": false,
+  "sections": [
+   {
+    "name": ".text",
+    "vaddr": 4096,
+    "vsize": 16,
+    "raw_ptr": 512,
+    "raw_size": 512,
+    "flags": 1610612768,
+    "entropy": 0.21,
+    "perms": "R-X"
+   },
+   {
+    "name": ".data",
+    "vaddr": 8192,
+    "vsize": 18,
+    "raw_ptr": 1024,
+    "raw_size": 512,
+    "flags": 3221225536,
+    "entropy": 0.16,
+    "perms": "RW-"
+   },
+   {
+    "name": ".rdata",
+    "vaddr": 12288,
+    "vsize": 353,
+    "raw_ptr": 1536,
+    "raw_size": 512,
+    "flags": 1073741888,
+    "entropy": 2.49,
+    "perms": "R--"
+   }
+  ],
+  "imports": {
+   "kernel32.dll": [
+    "GetModuleHandleW",
+    "CreateFileW",
+    "WriteFile"
+   ],
+   "user32.dll": [
+    "SetWindowsHookExW",
+    "GetAsyncKeyState",
+    "GetForegroundWindow",
+    "GetWindowTextW"
+   ]
+  },
+  "findings": [],
+  "matches": [
+   {
+    "rule": "Keylogging",
+    "technique": "T1056.001",
+    "description": "Can watch keystrokes system-wide",
+    "evidence": [
+     "user32.dll!SetWindowsHookEx",
+     "user32.dll!GetAsyncKeyState",
+     "user32.dll!GetForegroundWindow"
+    ]
+   }
+  ],
+  "score": 2,
+  "verdict": "looks ordinary"
+ },
+ {
+  "file": "packed_lookalike.exe",
+  "size": 43008,
+  "md5": "272cd3e8b50274187ca81b3645b38847",
+  "sha1": "4a6131dcf2536d498fad8cab913679d00b31c9fd",
+  "sha256": "9953ec5e6a414bf8244329a2324f95734d8aa99d8a683bb02c1d27e1abbf34e3",
+  "entropy": 7.889,
+  "iocs": {},
+  "string_count": 185,
+  "kind": "program, x64, Windows console",
+  "built": "2026-06-01 00:00 UTC",
+  "imphash": "6859c1fbd5011b39e2b3c5ccd6eda491",
+  "signed": false,
+  "sections": [
+   {
+    "name": ".text",
+    "vaddr": 4096,
+    "vsize": 16,
+    "raw_ptr": 1024,
+    "raw_size": 512,
+    "flags": 1610612768,
+    "entropy": 0.21,
+    "perms": "R-X"
+   },
+   {
+    "name": "UPX0",
+    "vaddr": 8192,
+    "vsize": 24576,
+    "raw_ptr": 1536,
+    "raw_size": 24576,
+    "flags": 3758096384,
+    "entropy": 7.99,
+    "perms": "RWX"
+   },
+   {
+    "name": "UPX1",
+    "vaddr": 32768,
+    "vsize": 16384,
+    "raw_ptr": 26112,
+    "raw_size": 16384,
+    "flags": 3758096384,
+    "entropy": 7.99,
+    "perms": "RWX"
+   },
+   {
+    "name": ".rdata",
+    "vaddr": 49152,
+    "vsize": 168,
+    "raw_ptr": 42496,
+    "raw_size": 512,
+    "flags": 1073741888,
+    "entropy": 1.2,
+    "perms": "R--"
+   }
+  ],
+  "imports": {
+   "kernel32.dll": [
+    "LoadLibraryA",
+    "GetProcAddress",
+    "VirtualProtect"
+   ]
+  },
+  "findings": [
+   {
+    "weight": 2,
+    "finding": "section UPX0 is writable and executable",
+    "why": "code that can rewrite itself is typical of packers and shellcode loaders",
+    "technique": null
+   },
+   {
+    "weight": 2,
+    "finding": "section UPX0 has entropy 7.99",
+    "why": "close to 8 means compressed or encrypted contents",
+    "technique": "T1027.002"
+   },
+   {
+    "weight": 1,
+    "finding": "section named UPX0",
+    "why": "UPX is a common packer",
+    "technique": "T1027.002"
+   },
+   {
+    "weight": 2,
+    "finding": "section UPX1 is writable and executable",
+    "why": "code that can rewrite itself is typical of packers and shellcode loaders",
+    "technique": null
+   },
+   {
+    "weight": 2,
+    "finding": "section UPX1 has entropy 7.99",
+    "why": "close to 8 means compressed or encrypted contents",
+    "technique": "T1027.002"
+   },
+   {
+    "weight": 1,
+    "finding": "section named UPX1",
+    "why": "UPX is a common packer",
+    "technique": "T1027.002"
+   },
+   {
+    "weight": 1,
+    "finding": "program starts in section UPX1",
+    "why": "most programs start in .text; packers often start elsewhere",
+    "technique": null
+   },
+   {
+    "weight": 1,
+    "finding": "only a few imports, including LoadLibrary/GetProcAddress",
+    "why": "can look up the functions it really uses at run time",
+    "technique": null
+   }
+  ],
+  "matches": [
+   {
+    "rule": "PackerLayout",
+    "technique": "T1027.002",
+    "description": "Looks compressed or packed: very high entropy and a tiny import list",
+    "evidence": [
+     "$upx0 = \"UPX0\""
+    ]
+   }
+  ],
+  "score": 14,
+  "verdict": "suspicious: examine in a sandbox before trusting it"
+ },
+ {
+  "file": "rwx_no_aslr.exe",
+  "size": 2048,
+  "md5": "fd49c3c727110cad00a4b01e927801cf",
+  "sha1": "0a6ad852cd47ee3a3656274563b2046adaa3bef8",
+  "sha256": "c3b2b30a25bc9b224c44eb9d0e7f38c95f8e196e5a6810e0a04ee6d45e8c2fa7",
+  "entropy": 1.658,
+  "iocs": {},
+  "string_count": 7,
+  "kind": "program, x64, Windows console",
+  "built": "2026-06-01 00:00 UTC",
+  "imphash": "8cabc7306f82e7ff6b9c3b3ee06eb894",
+  "signed": false,
+  "sections": [
+   {
+    "name": ".text",
+    "vaddr": 4096,
+    "vsize": 16,
+    "raw_ptr": 512,
+    "raw_size": 512,
+    "flags": 1610612768,
+    "entropy": 0.21,
+    "perms": "R-X"
+   },
+   {
+    "name": ".boot",
+    "vaddr": 8192,
+    "vsize": 512,
+    "raw_ptr": 1024,
+    "raw_size": 512,
+    "flags": 3758096384,
+    "entropy": -0.0,
+    "perms": "RWX"
+   },
+   {
+    "name": ".rdata",
+    "vaddr": 12288,
+    "vsize": 135,
+    "raw_ptr": 1536,
+    "raw_size": 512,
+    "flags": 1073741888,
+    "entropy": 0.94,
+    "perms": "R--"
+   }
+  ],
+  "imports": {
+   "kernel32.dll": [
+    "IsDebuggerPresent",
+    "ExitProcess"
+   ]
+  },
+  "findings": [
+   {
+    "weight": 2,
+    "finding": "section .boot is writable and executable",
+    "why": "code that can rewrite itself is typical of packers and shellcode loaders",
+    "technique": null
+   },
+   {
+    "weight": 1,
+    "finding": "built without ASLR",
+    "why": "older or hand-made builds; makes exploitation easier but is not malicious by itself",
+    "technique": null
+   },
+   {
+    "weight": 1,
+    "finding": "built without DEP (NX)",
+    "why": "same as above",
+    "technique": null
+   }
+  ],
+  "matches": [
+   {
+    "rule": "DebuggerCheck",
+    "technique": "T1622",
+    "description": "Checks whether a debugger is attached, which malware uses to hide from analysts",
+    "evidence": [
+     "kernel32.dll!IsDebuggerPresent"
+    ]
+   }
+  ],
+  "score": 6,
+  "verdict": "suspicious: examine in a sandbox before trusting it"
+ }
+]

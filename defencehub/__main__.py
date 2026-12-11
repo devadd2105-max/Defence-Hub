@@ -1,0 +1,72 @@
+"""defence-hub: joins the alerts of every tool in the set into incident timelines, and shows what
+the set covers and what it does not.
+
+  python3 -m defencehub run PATH... [--assets assets.csv] [--window 24] [--spread 6] [--ignore KEY]
+                                    [--year 2026] [--format text|md|json|html]
+  python3 -m defencehub coverage [PATH...] [--format md|text|html]
+  python3 -m defencehub simulate FOLDER [--seed N]
+  python3 -m defencehub evaluate dev|heldout [--no-assets]
+  python3 -m defencehub hard
+
+PATH is any mix of files or folders: defence-alert/1 lines (--format alerts from the newer tools)
+and the JSON or text that the older tools write.
+"""
+import argparse
+import json
+import sys
+from datetime import timedelta
+
+from . import adapters, correlate, coverage, evaluate, hard_cases, report, simulate
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="defence-hub", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run", help="join alerts into incidents")
+    r.add_argument("paths", nargs="+")
+    r.add_argument("--assets", help="CSV with columns host, ips, users: names that are the same machine")
+    r.add_argument("--window", type=float, default=24, help="hours allowed between two linked steps (default 24)")
+    r.add_argument("--spread", type=int, default=6, help="a key seen with this many machines or accounts is not used for joining")
+    r.add_argument("--ignore", action="append", default=[], help="a key never to join on, e.g. addr:10.0.0.53")
+    r.add_argument("--year", type=int, help="year for Wire-Watch times, which carry none")
+    r.add_argument("--format", default="text", choices=list(report.FORMATS))
+    c = sub.add_parser("coverage", help="the coverage map, optionally with what an input contains")
+    c.add_argument("paths", nargs="*")
+    c.add_argument("--format", default="md", choices=["md", "text", "html"])
+    s = sub.add_parser("simulate", help="write a practice week of alerts with hidden attack chains")
+    s.add_argument("folder")
+    s.add_argument("--seed", type=int, default=7)
+    e = sub.add_parser("evaluate", help="score the joining on practice weeks")
+    e.add_argument("split", choices=["dev", "heldout"])
+    e.add_argument("--no-assets", action="store_true")
+    sub.add_parser("hard", help="cases that show where the joining fails")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "simulate":
+        t = simulate.make_week(a.folder, a.seed)
+        print(f"wrote {len(t['alerts'])} alerts with {len(t['chains'])} hidden attack chains to {a.folder} (answers in truth.json)")
+        return 0
+    if a.cmd == "evaluate":
+        print(json.dumps(evaluate.run(evaluate.DEV if a.split == "dev" else evaluate.HELD_OUT, not a.no_assets), indent=1))
+        return 0
+    if a.cmd == "hard":
+        print(hard_cases.render())
+        return 0
+    if a.cmd == "coverage":
+        alerts = adapters.read_all(a.paths)[0] if a.paths else None
+        cov = coverage.build(alerts)
+        if a.format == "md":
+            print("\n".join(report.coverage_md(cov)))
+        elif a.format == "html":
+            print(f"<!doctype html><meta charset='utf-8'><style>{report.CSS}</style>" + report.coverage_html(cov))
+        else:
+            print(report.text({"alerts": 0, "events": 0, "incidents": [], "posture": [], "common_keys": []}, cov).split("\n", 1)[1])
+        return 0
+    alerts, problems, _ = adapters.read_all(a.paths, a.year)
+    res = correlate.run(alerts, timedelta(hours=a.window), correlate.Assets(a.assets), a.spread, a.ignore)
+    sys.stdout.write(report.FORMATS[a.format](res, coverage.build(alerts), problems))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
