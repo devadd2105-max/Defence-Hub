@@ -1,7 +1,7 @@
 <!-- terminal-header:start -->
 <p align="center"><img src="assets/banner.svg" alt="Defence-Hub: one picture from every layer" width="100%"></p>
 
-<p align="center"><a href="https://devadd2105-max.github.io/">Portfolio</a> · Built by Balamurugan <b>Devadarshan</b></p>
+<p align="center"><a href="https://devadd2105-max.github.io/Defence-Hub/"><b>Project page</b></a> · <a href="https://devadd2105-max.github.io/Defence-Hub/#run">Run it</a> · <a href="https://devadd2105-max.github.io/">Portfolio</a> · Built by Balamurugan <b>Devadarshan</b></p>
 <!-- terminal-header:end -->
 
 # Defence-Hub
