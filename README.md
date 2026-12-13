@@ -6,11 +6,13 @@
 
 # Defence-Hub
 
-Joins the alerts from fifteen separate defensive tools into incidents. Each tool watches one layer (network, DNS, email, endpoint, host settings, identity, web, code, dependencies, threat intel) and writes the shared `defence-alert/1` format, or its own report. Defence-Hub reads them all, ties alerts together when they share a machine, address, account, domain or file hash within a time window, puts each incident's steps in order on an [MITRE ATT&CK](https://attack.mitre.org) timeline, and ranks the incidents so that an attack seen on several layers comes first. It also draws a **coverage map**: which tool covers which layer and ATT&CK stage, what each tool says it cannot do, and what no tool covers.
+Joins the alerts from eighteen separate defensive tools into incidents. Each tool watches one layer (network, DNS, email, endpoint, host settings, identity, web, code, dependencies, threat intel) and writes the shared `defence-alert/1` format, or its own report. Defence-Hub reads them all, ties alerts together when they share a machine, address, account, domain or file hash within a time window, puts each incident's steps in order on an [MITRE ATT&CK](https://attack.mitre.org) timeline, and ranks the incidents so that an attack seen on several layers comes first. It also draws a **coverage map**: which tool covers which layer and ATT&CK stage, what each tool says it cannot do, and what no tool covers.
 
 The idea is **defence in depth**. No single tool is enough and no set of tools makes a system impenetrable. What the set gives you is more than one chance to notice an attacker, and a way to see that the failed sign-ins, the new SSH key and the port scan were one person.
 
-Python 3.10+ with no other packages. It only reads files.
+Python 3.10+ with no other packages. Defence-Hub itself only reads files.
+
+Three of the tools stop attacks while they happen instead of reporting them afterwards: **Front-Gate** refuses web attacks before they reach the site, **Login-Shield** blocks password-guessing addresses at the firewall, and **Reflex** turns any tool's high alert into a firewall block or a locked account within seconds.
 
 ## The tools it reads
 
@@ -21,11 +23,12 @@ Python 3.10+ with no other packages. It only reads files.
 | email | [Mail-Trace](https://github.com/devadd2105-max/Mail-Trace) | saved emails |
 | endpoint | [Safe-Triage](https://github.com/devadd2105-max/Safe-Triage), [File-Sentry](https://github.com/devadd2105-max/File-Sentry) | Windows programs (never run), file changes |
 | host-config | [Harden-Check](https://github.com/devadd2105-max/Harden-Check) | a Linux machine's settings |
-| identity | [Access-Audit](https://github.com/devadd2105-max/Access-Audit), [Log-Lens](https://github.com/devadd2105-max/Log-Lens) | sign-in logs, SSH and web logs |
-| web | [Web-Guard](https://github.com/devadd2105-max/Web-Guard) | saved web responses and certificates |
+| identity | [Access-Audit](https://github.com/devadd2105-max/Access-Audit), [Log-Lens](https://github.com/devadd2105-max/Log-Lens), [Hop-Watch](https://github.com/devadd2105-max/Hop-Watch), [Login-Shield](https://github.com/devadd2105-max/Login-Shield) | sign-in logs, SSH and web logs, movement between machines, sign-ins as they happen |
+| web | [Web-Guard](https://github.com/devadd2105-max/Web-Guard), [Front-Gate](https://github.com/devadd2105-max/Front-Gate) | saved web responses and certificates, live web requests |
 | code | [Secret-Sweep](https://github.com/devadd2105-max/Secret-Sweep) | code and config files |
 | dependencies | [Dep-Audit](https://github.com/devadd2105-max/Dep-Audit) | lock files and requirements |
 | intel | [ATTACK-Assistant](https://github.com/devadd2105-max/ATTACK-Assistant) | its ATT&CK data names every technique on the timeline |
+| response | [Reflex](https://github.com/devadd2105-max/Reflex) | the other tools' alerts, which it turns into firewall blocks or locked accounts |
 
 Tools that write `defence-alert/1` lines are read directly. For the older tools, small readers turn their own JSON or text reports into alerts (see `defencehub/adapters.py`).
 
@@ -95,7 +98,8 @@ Damage test: 600 runs on damaged and shuffled inputs, 0 crashes. Tests: 13 pass.
 The full map is in [reports/coverage.md](reports/coverage.md). In short:
 
 - Every ATT&CK stage has at least one tool that detects it. Lateral Movement, the last gap, is now watched by Hop-Watch (PsExec, WMI, remoting, DCOM, remote tasks, admin-share copies, new paths between machines), and Harden-Check finds the weak settings it relies on.
-- **Not covered by any tool:** recovery (nothing checks that backups exist, are offline and can be restored), cloud accounts and their settings, phones and tablets, people (training, phishing drills, reporting), and live response. Every tool reads saved files after the fact; none blocks anything.
+- **Stops attacks while they happen:** Front-Gate (web attacks, refused before they reach the site), Login-Shield (password guessing, blocked at the firewall) and Reflex (any tool's high alert, turned into a block or a locked account). Before these three, every tool read saved files after the fact.
+- **Not covered by any tool:** recovery (nothing checks that backups exist, are offline and can be restored), cloud accounts and their settings, phones and tablets, and people (training, phishing drills, reporting).
 - Each tool's own limits, from its README, are listed beside it in the map.
 
 ## Limits

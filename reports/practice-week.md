@@ -163,29 +163,36 @@ Weaknesses on the same machines that may have helped:
 | email | Mail-Trace | 2 |
 | endpoint | Safe-Triage, File-Sentry | 10 |
 | host-config | Harden-Check | 2 |
-| identity | Access-Audit, Log-Lens | 13 |
-| web | Web-Guard | 9 |
+| identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield | 13 |
+| web | Web-Guard, Front-Gate | 9 |
 | code | Secret-Sweep | 3 |
 | dependencies | Dep-Audit | 1 |
 | intel | ATTACK-Assistant | 0 |
+| response | Reflex | 0 |
 
 | ATT&CK stage | Tools that detect it | Tools that find weaknesses it uses |
 |---|---|---|
-| Reconnaissance | Log-Lens | - |
+| Reconnaissance | Front-Gate, Log-Lens | - |
 | Resource Development | Mail-Trace | - |
-| Initial Access | Access-Audit, Log-Lens, Mail-Trace | Dep-Audit, Harden-Check |
-| Execution | File-Sentry | Harden-Check |
-| Persistence | Access-Audit, File-Sentry, Log-Lens | Harden-Check |
-| Privilege Escalation | Access-Audit, File-Sentry, Log-Lens, Safe-Triage | Harden-Check |
-| Stealth | Access-Audit, File-Sentry, Log-Lens, Mail-Trace, Safe-Triage | Harden-Check |
+| Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace | Dep-Audit, Harden-Check |
+| Execution | File-Sentry, Front-Gate, Hop-Watch | Harden-Check |
+| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield | Harden-Check |
+| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Safe-Triage | Harden-Check |
+| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Safe-Triage | Harden-Check |
 | Defense Impairment | File-Sentry | Harden-Check, Web-Guard |
-| Credential Access | Access-Audit, File-Sentry, Log-Lens, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
-| Discovery | Packet-Trail, Wire-Watch | Harden-Check |
-| Lateral Movement | **none** | Harden-Check |
+| Credential Access | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
+| Discovery | Front-Gate, Packet-Trail, Wire-Watch | Harden-Check |
+| Lateral Movement | Hop-Watch | Harden-Check |
 | Collection | Packet-Trail | Harden-Check, Web-Guard |
 | Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
 | Impact | File-Sentry | Harden-Check |
+
+Stops attacks while they happen:
+
+- **Front-Gate**: web attacks, refused before they reach the site
+- **Login-Shield**: password guessing, blocked at the server's firewall after the line is crossed
+- **Reflex**: any tool's high alert, turned into a firewall block or a locked account within seconds
 
 Not covered by any tool:
 
@@ -193,7 +200,6 @@ Not covered by any tool:
 - **cloud**: Cloud accounts and their settings (storage buckets, security groups, IAM roles) are not read.
 - **mobile**: Phones and tablets are not covered.
 - **people**: Training, phishing drills and reporting habits are outside what software can check.
-- **live response**: Every tool reads saved files after the fact. None of them blocks anything or watches live.
 
 | Tool | Layer | Reads | Best result | Says it cannot |
 |---|---|---|---|---|
@@ -207,7 +213,11 @@ Not covered by any tool:
 | [Harden-Check](https://github.com/devadd2105-max/Harden-Check) | host-config | a Linux machine's settings | 19,000/19,000 SSH settings match sshd -T (1,000 held-out random configs) | It reads settings; it does not test them; PAM @include lines are not followed, and only common-auth, system-auth and password-auth are read.; Kernel defaults differ between distributions and kernel builds |
 | [Access-Audit](https://github.com/devadd2105-max/Access-Audit) | identity | sign-in logs and account lists | 204/204 planted attacks caught (held-out practice organisations) | Misses: slow spray: one guess every 50 minutes for a day; Misses: spray from 30 addresses, one guess each; Misses: stolen password used through a proxy in the same city |
 | [Log-Lens](https://github.com/devadd2105-max/Log-Lens) | identity | SSH and web server logs | 0 false alarms across all five techniques (10 days not used to write the rules) | The simulator and the rules share a blind spot; Signatures also flag harmless text; One change was made after testing |
+| [Hop-Watch](https://github.com/devadd2105-max/Hop-Watch) | identity | Windows events, SSH and network logs between machines | 359/367 planted attacks caught (100 held-out practice weeks) | It reads saved logs after the fact; What it sees depends on logging; Learning assumes the first days are clean |
 | [Secret-Sweep](https://github.com/devadd2105-max/Secret-Sweep) | code | code and config files | 1,434/1,434 planted secrets found (100 held-out practice projects) | It reads text only; It cannot tell whether a key still works; It finds secrets someone left by mistake |
 | [Dep-Audit](https://github.com/devadd2105-max/Dep-Audit) | dependencies | lock files and requirements | 221/221 npm audit advisories matched (OWASP NodeGoat) | It knows only what OSV knows, as of the day the copy was built; No lock file, no answer; Only what the files declare |
 | [Web-Guard](https://github.com/devadd2105-max/Web-Guard) | web | saved responses and certificates | 388/390 planted weaknesses found (held-out practice sites) | Only what you saved; No revocation or Certificate Transparency; No signature check |
 | [ATTACK-Assistant](https://github.com/devadd2105-max/ATTACK-Assistant) | intel | questions about attacker behaviour | 706 Enterprise techniques searched (MITRE data dated 4 Nov 2026) | The hybrid method did not beat plain BM25 on the test set; The exact sub-technique is hard; Keywords miss meaning |
+| [Front-Gate](https://github.com/devadd2105-max/Front-Gate) | web | live web requests, as a reverse proxy | 0 of 36,000 normal shop requests blocked (held-out, signatures) | It is a signature and anomaly filter, not proof that a site is safe; The everyday-text set was written by me, not collected from real users; The learned profile is only as good as the traffic it learned from |
+| [Login-Shield](https://github.com/devadd2105-max/Login-Shield) | identity | sign-in logs as they are written | 13/13 live checks with a real firewall (in a throwaway network namespace) | Attacks spread thinly over many addresses cannot be stopped by blocking addresses; Distributed guessing and credential stuffing are only partly refused; Blocking happens after the log line is written |
+| [Reflex](https://github.com/devadd2105-max/Reflex) | response | other tools' alerts, as they arrive | 300/311 attacks stopped before the damage (100 held-out practice weeks) | It is only as fast and as right as the alerts; Practice weeks are made by the same person who wrote the playbook; Cutting a machine off is checked only as loading |

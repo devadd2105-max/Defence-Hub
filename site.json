@@ -2,75 +2,295 @@
  "name": "Defence-Hub",
  "slug": "defence-hub",
  "repo": "devadd2105-max/Defence-Hub",
- "tagline": "Joins alerts from fifteen defensive tools into ranked incidents on an ATT&CK timeline, and maps what the set covers and what it misses",
+ "tagline": "Joins alerts from eighteen defensive tools into ranked incidents on an ATT&CK timeline, and maps what the set covers and what it misses",
  "banner_tagline": "one picture from every layer",
- "summary": "Each of the fifteen tools watches one layer: network, DNS, email, endpoint, host settings, identity, web, code, dependencies and threat intel. Defence-Hub reads all their alerts, ties them together when they share a machine, address, account, domain or file hash, puts each incident's steps in ATT&CK order and ranks the incidents so an attack seen on several layers comes first. It also maps which tool covers which layer and stage, each tool's own limits, and the gaps no tool covers. Defence in depth, not a claim of being impenetrable. Python 3.10+ with no other packages.",
- "chips": ["Defence in depth", "Alert correlation", "MITRE ATT&CK", "Python stdlib only"],
+ "summary": "Each of the eighteen tools watches one layer: network, DNS, email, endpoint, host settings, identity, web, code, dependencies and threat intel. Defence-Hub reads all their alerts, ties them together when they share a machine, address, account, domain or file hash, puts each incident's steps in ATT&CK order and ranks the incidents so an attack seen on several layers comes first. It also maps which tool covers which layer and stage, each tool's own limits, and the gaps no tool covers. Three of them (Front-Gate, Login-Shield and Reflex) also stop attacks while they happen. Defence in depth, not a claim of being impenetrable. Python 3.10+ with no other packages.",
+ "chips": [
+  "Defence in depth",
+  "Alert correlation",
+  "MITRE ATT&CK",
+  "Python stdlib only"
+ ],
  "stats": [
-  {"value": "329/350", "label": "attack chains joined whole", "note": "100 held-out practice weeks"},
-  {"value": "307/350", "label": "chains ranked near the top", "note": "same held-out weeks"},
-  {"value": "14", "label": "tools read", "note": "10 layers"},
-  {"value": "5/10", "label": "hard cases right", "note": "the limits, shown"}
+  {
+   "value": "329/350",
+   "label": "attack chains joined whole",
+   "note": "100 held-out practice weeks"
+  },
+  {
+   "value": "307/350",
+   "label": "chains ranked near the top",
+   "note": "same held-out weeks"
+  },
+  {
+   "value": "14",
+   "label": "tools read",
+   "note": "10 layers"
+  },
+  {
+   "value": "5/10",
+   "label": "hard cases right",
+   "note": "the limits, shown"
+  }
  ],
  "sections": [
-  {"id": "layers", "title": "the layers it joins", "blocks": [
-   {"type": "table", "head": ["Layer", "Tools", "Reads"], "rows": [
-    ["network", "Wire-Watch, Packet-Trail, Firewall-Lint", "flow records, packet captures, firewall rules"],
-    ["dns", "Domain-Sift", "DNS logs"],
-    ["email", "Mail-Trace", "saved emails"],
-    ["endpoint", "Safe-Triage, File-Sentry", "Windows programs (never run), file changes"],
-    ["host-config", "Harden-Check", "a Linux machine's settings"],
-    ["identity", "Access-Audit, Log-Lens", "sign-in logs, SSH and web logs"],
-    ["web", "Web-Guard", "saved web responses and certificates"],
-    ["code", "Secret-Sweep", "code and config files"],
-    ["dependencies", "Dep-Audit", "lock files and requirements"],
-    ["intel", "ATTACK-Assistant", "its ATT&CK data names every step"]
-   ]}
-  ]},
-  {"id": "run", "title": "run it", "blocks": [
-   {"type": "code", "lines": [
-    "python3 -m defencehub run samples/from-the-tools --year 2026",
-    "python3 -m defencehub run samples/practice-week --assets samples/practice-week/assets.csv --format html > report.html",
-    "python3 -m defencehub coverage --format md",
-    "python3 -m defencehub simulate my-week --seed 7",
-    "python3 -m defencehub evaluate heldout",
-    "python3 -m defencehub hard"
-   ]},
-   {"type": "log", "items": [
-    {"tag": "high", "label": "INC-001", "text": "likely attack: 283 failed sign-ins (Log-Lens) -> backup signs in -> new SSH key and cron job (File-Sentry) -> port scan from the server (Wire-Watch)"},
-    {"tag": "high", "label": "INC-003", "text": "check: one strong signal: password spray, priya signs in during it, then approves an MFA prompt after 9 refusals (Access-Audit)"},
-    {"tag": "info", "label": "left out", "text": "the DNS server, the proxy and a CDN domain, because many machines share them"}
-   ]}
-  ]},
-  {"id": "results", "title": "results", "blocks": [
-   {"type": "table", "head": ["Run", "Chains joined whole", "In the top k", "Pair precision", "Pair recall", "Ordinary incidents called likely attack"], "num": [1, 2, 3, 4, 5], "rows": [
-    ["Building weeks (10)", "32/33", "29/33", "0.63", "0.99", "2"],
-    ["Held-out weeks (100)", "329/350", "307/350", "0.57", "0.97", "26"],
-    ["Held out, no asset list", "142/350", "284/350", "0.60", "0.57", "5"]
-   ]},
-   {"type": "p", "text": "Seeds 101 to 200 were kept back and run once. Precision is low mostly because ordinary noise on the victim's own machine, within the same day, is pulled into the incident. By kind: SSH takeover 58/58, web shell 60/60, ransomware 59/60, spray to mailbox 57/59, phishing to data theft 54/57, leaver's account still used 41/56."}
-  ]},
-  {"id": "coverage", "title": "coverage and gaps", "blocks": [
-   {"type": "p", "text": "Every ATT&CK stage has at least one tool that detects it. Lateral Movement, the last gap, is now watched by Hop-Watch, and Harden-Check finds the weak settings it relies on."},
-   {"type": "table", "head": ["Not covered", "Why it matters"], "rows": [
-    ["Recovery", "Ransomware is detected, but nothing checks that backups exist, are offline and restore."],
-    ["Cloud", "Storage buckets, security groups and cloud roles are not read."],
-    ["Mobile", "Phones and tablets are not covered."],
-    ["People", "Training, phishing drills and reporting habits are outside software."],
-    ["Live response", "Every tool reads saved files after the fact; none blocks anything."]
-   ]}
-  ]},
-  {"id": "limits", "title": "limits", "blocks": [
-   {"type": "table", "head": ["Limit", "What it means"], "rows": [
-    ["Joins on shared values", "An attacker who changes address, machine and account between steps is split up."],
-    ["Needs an asset list", "Without one, chains joined whole fall from 329 to 142 of 350."],
-    ["Simulated weeks", "The noise and the attacks share a simulator, so the held-out score is an upper bound."],
-    ["Hand-set score", "The ranking is a rule of thumb, not a probability."]
-   ]},
-   {"type": "callout", "text": "Hard cases 5/10: wrong on a laptop named two ways with no asset list, a 3-day slow attack, two attackers on one server, Jun.Patel vs ACME\\jpatel, and two different people called lee."}
-  ]},
-  {"id": "safety", "title": "safety", "blocks": [
-   {"type": "p", "text": "Reads report files and writes reports. It runs no tool, connects to nothing and changes nothing. Samples are made-up practice data or the tools' own outputs on their practice data."}
-  ]}
+  {
+   "id": "layers",
+   "title": "the layers it joins",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Layer",
+      "Tools",
+      "Reads"
+     ],
+     "rows": [
+      [
+       "network",
+       "Wire-Watch, Packet-Trail, Firewall-Lint",
+       "flow records, packet captures, firewall rules"
+      ],
+      [
+       "dns",
+       "Domain-Sift",
+       "DNS logs"
+      ],
+      [
+       "email",
+       "Mail-Trace",
+       "saved emails"
+      ],
+      [
+       "endpoint",
+       "Safe-Triage, File-Sentry",
+       "Windows programs (never run), file changes"
+      ],
+      [
+       "host-config",
+       "Harden-Check",
+       "a Linux machine's settings"
+      ],
+      [
+       "identity",
+       "Access-Audit, Log-Lens",
+       "sign-in logs, SSH and web logs"
+      ],
+      [
+       "web",
+       "Web-Guard",
+       "saved web responses and certificates"
+      ],
+      [
+       "code",
+       "Secret-Sweep",
+       "code and config files"
+      ],
+      [
+       "dependencies",
+       "Dep-Audit",
+       "lock files and requirements"
+      ],
+      [
+       "intel",
+       "ATTACK-Assistant",
+       "its ATT&CK data names every step"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "title": "run it",
+   "blocks": [
+    {
+     "type": "code",
+     "lines": [
+      "python3 -m defencehub run samples/from-the-tools --year 2026",
+      "python3 -m defencehub run samples/practice-week --assets samples/practice-week/assets.csv --format html > report.html",
+      "python3 -m defencehub coverage --format md",
+      "python3 -m defencehub simulate my-week --seed 7",
+      "python3 -m defencehub evaluate heldout",
+      "python3 -m defencehub hard"
+     ]
+    },
+    {
+     "type": "log",
+     "items": [
+      {
+       "tag": "high",
+       "label": "INC-001",
+       "text": "likely attack: 283 failed sign-ins (Log-Lens) -> backup signs in -> new SSH key and cron job (File-Sentry) -> port scan from the server (Wire-Watch)"
+      },
+      {
+       "tag": "high",
+       "label": "INC-003",
+       "text": "check: one strong signal: password spray, priya signs in during it, then approves an MFA prompt after 9 refusals (Access-Audit)"
+      },
+      {
+       "tag": "info",
+       "label": "left out",
+       "text": "the DNS server, the proxy and a CDN domain, because many machines share them"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "title": "results",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Run",
+      "Chains joined whole",
+      "In the top k",
+      "Pair precision",
+      "Pair recall",
+      "Ordinary incidents called likely attack"
+     ],
+     "num": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "rows": [
+      [
+       "Building weeks (10)",
+       "32/33",
+       "29/33",
+       "0.63",
+       "0.99",
+       "2"
+      ],
+      [
+       "Held-out weeks (100)",
+       "329/350",
+       "307/350",
+       "0.57",
+       "0.97",
+       "26"
+      ],
+      [
+       "Held out, no asset list",
+       "142/350",
+       "284/350",
+       "0.60",
+       "0.57",
+       "5"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Seeds 101 to 200 were kept back and run once. Precision is low mostly because ordinary noise on the victim's own machine, within the same day, is pulled into the incident. By kind: SSH takeover 58/58, web shell 60/60, ransomware 59/60, spray to mailbox 57/59, phishing to data theft 54/57, leaver's account still used 41/56."
+    }
+   ]
+  },
+  {
+   "id": "coverage",
+   "title": "coverage and gaps",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Every ATT&CK stage has at least one tool that detects it. Lateral Movement, the last gap, is now watched by Hop-Watch, and Harden-Check finds the weak settings it relies on."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Stops attacks live",
+      "What it stops"
+     ],
+     "rows": [
+      [
+       "Front-Gate",
+       "web attacks, refused before they reach the site"
+      ],
+      [
+       "Login-Shield",
+       "password guessing, blocked at the server's firewall"
+      ],
+      [
+       "Reflex",
+       "any tool's high alert, turned into a firewall block or a locked account"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "head": [
+      "Not covered",
+      "Why it matters"
+     ],
+     "rows": [
+      [
+       "Recovery",
+       "Ransomware is detected, but nothing checks that backups exist, are offline and restore."
+      ],
+      [
+       "Cloud",
+       "Storage buckets, security groups and cloud roles are not read."
+      ],
+      [
+       "Mobile",
+       "Phones and tablets are not covered."
+      ],
+      [
+       "People",
+       "Training, phishing drills and reporting habits are outside software."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "title": "limits",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Limit",
+      "What it means"
+     ],
+     "rows": [
+      [
+       "Joins on shared values",
+       "An attacker who changes address, machine and account between steps is split up."
+      ],
+      [
+       "Needs an asset list",
+       "Without one, chains joined whole fall from 329 to 142 of 350."
+      ],
+      [
+       "Simulated weeks",
+       "The noise and the attacks share a simulator, so the held-out score is an upper bound."
+      ],
+      [
+       "Hand-set score",
+       "The ranking is a rule of thumb, not a probability."
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "text": "Hard cases 5/10: wrong on a laptop named two ways with no asset list, a 3-day slow attack, two attackers on one server, Jun.Patel vs ACME\\jpatel, and two different people called lee."
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "title": "safety",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Reads report files and writes reports. It runs no tool, connects to nothing and changes nothing. Samples are made-up practice data or the tools' own outputs on their practice data."
+    }
+   ]
+  }
  ]
 }

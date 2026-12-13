@@ -21,7 +21,10 @@ TOOLS = [("Wire-Watch", "wirewatch", "network", "flow records (CSV)"),
          ("Secret-Sweep", "secretsweep", "code", "code and config files"),
          ("Dep-Audit", "depaudit", "dependencies", "lock files and requirements"),
          ("Web-Guard", "webguard", "web", "saved responses and certificates"),
-         ("ATTACK-Assistant", "attackask", "intel", "questions about attacker behaviour")]
+         ("ATTACK-Assistant", "attackask", "intel", "questions about attacker behaviour"),
+         ("Front-Gate", "frontgate", "web", "live web requests, as a reverse proxy"),
+         ("Login-Shield", "loginshield", "identity", "sign-in logs as they are written"),
+         ("Reflex", "reflex", "response", "other tools' alerts, as they arrive")]
 TECH = re.compile(r"\bT1\d{3}(?:\.\d{3})?\b")
 
 
@@ -49,9 +52,9 @@ for name, pkg, layer, sees in TOOLS:
     ids = set()
     for base, _, files in os.walk(os.path.join(d, pkg)):
         for f in files:
-            if f.endswith(".py") and f not in ("simulate.py", "hard_cases.py", "evaluate.py"):
+            if f.endswith(".py") and f not in ("simulate.py", "hard_cases.py", "evaluate.py", "livetest.py"):
                 ids |= set(TECH.findall(open(os.path.join(base, f), encoding="utf-8").read()))
-    if pkg == "attackask":
+    if pkg in ("attackask", "reflex"):          # these answer questions or act on alerts; they detect nothing themselves
         ids = set()
     site = json.load(open(os.path.join(d, "site.json")))
     readme = open(os.path.join(d, "README.md"), encoding="utf-8").read()

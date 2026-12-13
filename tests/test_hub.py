@@ -113,7 +113,9 @@ class Whole(unittest.TestCase):
     def test_coverage_names_gaps(self):
         c = coverage.build()
         self.assertIn("recovery", [n for n, _ in c["not_covered"]])
-        self.assertEqual(10, len(c["layers"]))
+        self.assertNotIn("live response", [n for n, _ in c["not_covered"]])
+        self.assertEqual([t for t, _ in c["live"]], ["Front-Gate", "Login-Shield", "Reflex"])
+        self.assertEqual(11, len(c["layers"]))
 
     def test_hard_cases_run(self):
         self.assertEqual(10, len(list(hard_cases.run())))

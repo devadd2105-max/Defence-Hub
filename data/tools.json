@@ -423,6 +423,81 @@
     "The off-topic cut-off is blunt"
    ],
    "techniques": []
+  },
+  {
+   "tool": "Front-Gate",
+   "layer": "web",
+   "sees": "live web requests, as a reverse proxy",
+   "repo": "devadd2105-max/Front-Gate",
+   "page": "https://devadd2105-max.github.io/Front-Gate/",
+   "results": [
+    "0 of 36,000 normal shop requests blocked (held-out, signatures)",
+    "80.1% of held-out shop attacks stopped (with the learned profile)",
+    "100% of 8,262 command injections stopped (held-out commix list)"
+   ],
+   "limits": [
+    "It is a signature and anomaly filter, not proof that a site is safe",
+    "The everyday-text set was written by me, not collected from real users",
+    "The learned profile is only as good as the traffic it learned from",
+    "It reads whole request bodies into memory (up to max_body) and refuses chunked request bodies",
+    "It speaks HTTP/1.1 to visitors and plain HTTP or HTTPS to the backend",
+    "Rate limits and bans are kept in memory, so they reset on restart and are not shared between several copies."
+   ],
+   "techniques": [
+    "T1059.004",
+    "T1059.007",
+    "T1083",
+    "T1190",
+    "T1595.002",
+    "T1595.003"
+   ]
+  },
+  {
+   "tool": "Login-Shield",
+   "layer": "identity",
+   "sees": "sign-in logs as they are written",
+   "repo": "devadd2105-max/Login-Shield",
+   "page": "https://devadd2105-max.github.io/Login-Shield/",
+   "results": [
+    "13/13 live checks with a real firewall (in a throwaway network namespace)",
+    "19/19 guessing addresses blocked in two public SSH logs (LogPAI loghub)",
+    "65 + 53 of 123 break-ins prevented, then flagged (100 unseen practice weeks)"
+   ],
+   "limits": [
+    "Attacks spread thinly over many addresses cannot be stopped by blocking addresses",
+    "Distributed guessing and credential stuffing are only partly refused",
+    "Blocking happens after the log line is written",
+    "Logs that only have host names cannot be blocked",
+    "An attacker who uses each address only a few times",
+    "The practice weeks are simulated, and I wrote the simulation"
+   ],
+   "techniques": [
+    "T1078",
+    "T1110",
+    "T1110.001",
+    "T1110.003"
+   ]
+  },
+  {
+   "tool": "Reflex",
+   "layer": "response",
+   "sees": "other tools' alerts, as they arrive",
+   "repo": "devadd2105-max/Reflex",
+   "page": "https://devadd2105-max.github.io/Reflex/",
+   "results": [
+    "300/311 attacks stopped before the damage (100 held-out practice weeks)",
+    "0.22 innocent blocks per week (automatic actions only)",
+    "0 protected things touched (503 forged actions refused)"
+   ],
+   "limits": [
+    "It is only as fast and as right as the alerts",
+    "Practice weeks are made by the same person who wrote the playbook",
+    "Cutting a machine off is checked only as loading",
+    "Windows commands are generated and checked, not run",
+    "Actions on other machines are handed off",
+    "Protected means never"
+   ],
+   "techniques": []
   }
  ]
 }

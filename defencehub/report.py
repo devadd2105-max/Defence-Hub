@@ -46,6 +46,7 @@ def text(r, cov, problems=()):
     out.append("\nCoverage: " + "; ".join(f"{l}: {', '.join(t) or 'none'}" + (f" ({n} alerts here)" if n else "") for l, t, n in cov["layers"]))
     gaps = [tac for tac, d, p in cov["tactics"] if not d]
     out.append("ATT&CK stages no tool detects: " + (", ".join(gaps) or "none"))
+    out.append("Stops attacks live: " + "; ".join(f"{t} ({w})" for t, w in cov["live"]))
     out.append("Not covered at all: " + "; ".join(n for n, _ in cov["not_covered"]))
     if problems:
         out.append("\nProblems reading input:\n  " + "\n  ".join(problems[:20]))
@@ -90,6 +91,7 @@ def coverage_md(cov):
     out += ["", "| ATT&CK stage | Tools that detect it | Tools that find weaknesses it uses |", "|---|---|---|"]
     for tac, d, p in cov["tactics"]:
         out.append(f"| {tac} | {', '.join(d) or '**none**'} | {', '.join(p) or '-'} |")
+    out += ["", "Stops attacks while they happen:", ""] + [f"- **{t}**: {w}" for t, w in cov["live"]]
     out += ["", "Not covered by any tool:", ""] + [f"- **{n}**: {why}" for n, why in cov["not_covered"]]
     out += ["", "| Tool | Layer | Reads | Best result | Says it cannot |", "|---|---|---|---|---|"]
     for t in cov["tools"]:
@@ -151,10 +153,12 @@ def coverage_html(cov):
     tac = "".join(f"<tr><td>{e(t)}</td><td>{e(', '.join(d)) if d else '<span class=none>none</span>'}</td><td class='muted'>{e(', '.join(p)) or '-'}</td></tr>"
                   for t, d, p in cov["tactics"])
     gaps = "".join(f"<li><b>{e(n)}</b>: {e(w)}</li>" for n, w in cov["not_covered"])
+    live = "".join(f"<li><b>{e(t)}</b>: {e(w)}</li>" for t, w in cov["live"])
     tools = "".join(f"<tr><td><a style='color:#ffd166' href='https://github.com/{e(t['repo'])}'>{e(t['tool'])}</a></td><td>{e(t['layer'])}</td>"
                     f"<td>{e(t['results'][0] if t['results'] else '')}</td><td>{e('; '.join(t['limits'][:3]))}</td></tr>" for t in cov["tools"])
     return (f"<h2>Coverage</h2><table><tr><th>Layer</th><th>Tools</th><th>Alerts here</th></tr>{lay}</table>"
             f"<table><tr><th>ATT&amp;CK stage</th><th>Detected by</th><th>Weaknesses found by</th></tr>{tac}</table>"
+            f"<p>Stops attacks while they happen:</p><ul>{live}</ul>"
             f"<p>Not covered by any tool:</p><ul>{gaps}</ul>"
             f"<table><tr><th>Tool</th><th>Layer</th><th>Best result</th><th>Says it cannot</th></tr>{tools}</table>")
 
