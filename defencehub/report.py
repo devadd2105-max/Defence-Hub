@@ -116,12 +116,12 @@ h1{color:#ffd166}h2{color:#7cc4ff;border-bottom:1px solid #23304d;padding-bottom
 table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #23304d;padding:5px;vertical-align:top}
 th{background:#12203d;color:#7cc4ff;text-align:left}.high{color:#ff6b6b}.medium{color:#ffd166}.low{color:#7cc4ff}
 .chain{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chain span{border:1px solid #23304d;padding:2px 6px;border-radius:3px;color:#8b98a9}
-.chain span.on{background:#ffd166;color:#0b1020;border-color:#ffd166}.muted{color:#8b98a9}.none{color:#ff6b6b;font-weight:bold}"""
+.chain span.on{background:#ffd166;color:#0b1020;border-color:#ffd166}.muted{color:#8b98a9}.none{color:#ff6b6b;font-weight:bold}@media(max-width:700px){body{margin:12px!important;padding:8px!important}table{display:block;overflow-x:auto;max-width:100%}pre{white-space:pre-wrap}}"""
 
 
 def as_html(r, cov, problems=()):
     e = html.escape
-    parts = [f"<!doctype html><meta charset='utf-8'><title>Defence-Hub report</title><style>{CSS}</style><h1>$ defence-hub</h1>",
+    parts = [f"<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='description' content='Defence-Hub report: findings and next steps.'><link rel='icon' href='data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%23060b1f%27%2F%3E%3Ctext%20x%3D%2716%27%20y%3D%2721.5%27%20font-family%3D%27monospace%27%20font-size%3D%2715%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%20fill%3D%27%23fdc500%27%3EDH%3C%2Ftext%3E%3C%2Fsvg%3E'><title>Defence-Hub report</title><style>{CSS}</style><h1>$ defence-hub</h1>",
              f"<p>{r['alerts']} alerts ({r['events']} events after folding repeats) became <b>{len(r['incidents'])} incidents</b>; "
              f"{likely(r)} {'looks' if likely(r) == 1 else 'look'} like an attack across several layers.</p>"]
     if r["common_keys"]:
