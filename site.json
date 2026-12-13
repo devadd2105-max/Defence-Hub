@@ -2,9 +2,9 @@
  "name": "Defence-Hub",
  "slug": "defence-hub",
  "repo": "devadd2105-max/Defence-Hub",
- "tagline": "Joins alerts from fourteen defensive tools into ranked incidents on an ATT&CK timeline, and maps what the set covers and what it misses",
+ "tagline": "Joins alerts from fifteen defensive tools into ranked incidents on an ATT&CK timeline, and maps what the set covers and what it misses",
  "banner_tagline": "one picture from every layer",
- "summary": "Each of the fourteen tools watches one layer: network, DNS, email, endpoint, host settings, identity, web, code, dependencies and threat intel. Defence-Hub reads all their alerts, ties them together when they share a machine, address, account, domain or file hash, puts each incident's steps in ATT&CK order and ranks the incidents so an attack seen on several layers comes first. It also maps which tool covers which layer and stage, each tool's own limits, and the gaps no tool covers. Defence in depth, not a claim of being impenetrable. Python 3.10+ with no other packages.",
+ "summary": "Each of the fifteen tools watches one layer: network, DNS, email, endpoint, host settings, identity, web, code, dependencies and threat intel. Defence-Hub reads all their alerts, ties them together when they share a machine, address, account, domain or file hash, puts each incident's steps in ATT&CK order and ranks the incidents so an attack seen on several layers comes first. It also maps which tool covers which layer and stage, each tool's own limits, and the gaps no tool covers. Defence in depth, not a claim of being impenetrable. Python 3.10+ with no other packages.",
  "chips": ["Defence in depth", "Alert correlation", "MITRE ATT&CK", "Python stdlib only"],
  "stats": [
   {"value": "329/350", "label": "attack chains joined whole", "note": "100 held-out practice weeks"},
@@ -51,7 +51,7 @@
    {"type": "p", "text": "Seeds 101 to 200 were kept back and run once. Precision is low mostly because ordinary noise on the victim's own machine, within the same day, is pulled into the incident. By kind: SSH takeover 58/58, web shell 60/60, ransomware 59/60, spray to mailbox 57/59, phishing to data theft 54/57, leaver's account still used 41/56."}
   ]},
   {"id": "coverage", "title": "coverage and gaps", "blocks": [
-   {"type": "p", "text": "Every ATT&CK stage has at least one tool that detects it except Lateral Movement: Harden-Check finds the weak settings it uses, but nothing watches one machine signing in to another."},
+   {"type": "p", "text": "Every ATT&CK stage has at least one tool that detects it. Lateral Movement, the last gap, is now watched by Hop-Watch, and Harden-Check finds the weak settings it relies on."},
    {"type": "table", "head": ["Not covered", "Why it matters"], "rows": [
     ["Recovery", "Ransomware is detected, but nothing checks that backups exist, are offline and restore."],
     ["Cloud", "Storage buckets, security groups and cloud roles are not read."],

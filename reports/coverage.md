@@ -7,7 +7,7 @@
 | email | Mail-Trace | 3 |
 | endpoint | Safe-Triage, File-Sentry | 9 |
 | host-config | Harden-Check | 3 |
-| identity | Access-Audit, Log-Lens | 20 |
+| identity | Access-Audit, Log-Lens, Hop-Watch | 27 |
 | web | Web-Guard | 11 |
 | code | Secret-Sweep | 18 |
 | dependencies | Dep-Audit | 138 |
@@ -17,15 +17,15 @@
 |---|---|---|
 | Reconnaissance | Log-Lens | - |
 | Resource Development | Mail-Trace | - |
-| Initial Access | Access-Audit, Log-Lens, Mail-Trace | Dep-Audit, Harden-Check |
-| Execution | File-Sentry | Harden-Check |
-| Persistence | Access-Audit, File-Sentry, Log-Lens | Harden-Check |
-| Privilege Escalation | Access-Audit, File-Sentry, Log-Lens, Safe-Triage | Harden-Check |
-| Stealth | Access-Audit, File-Sentry, Log-Lens, Mail-Trace, Safe-Triage | Harden-Check |
+| Initial Access | Access-Audit, Hop-Watch, Log-Lens, Mail-Trace | Dep-Audit, Harden-Check |
+| Execution | File-Sentry, Hop-Watch | Harden-Check |
+| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens | Harden-Check |
+| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Safe-Triage | Harden-Check |
+| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Mail-Trace, Safe-Triage | Harden-Check |
 | Defense Impairment | File-Sentry | Harden-Check, Web-Guard |
-| Credential Access | Access-Audit, File-Sentry, Log-Lens, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
+| Credential Access | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
 | Discovery | Packet-Trail, Wire-Watch | Harden-Check |
-| Lateral Movement | **none** | Harden-Check |
+| Lateral Movement | Hop-Watch | Harden-Check |
 | Collection | Packet-Trail | Harden-Check, Web-Guard |
 | Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
@@ -51,6 +51,7 @@ Not covered by any tool:
 | [Harden-Check](https://github.com/devadd2105-max/Harden-Check) | host-config | a Linux machine's settings | 19,000/19,000 SSH settings match sshd -T (1,000 held-out random configs) | It reads settings; it does not test them; PAM @include lines are not followed, and only common-auth, system-auth and password-auth are read.; Kernel defaults differ between distributions and kernel builds |
 | [Access-Audit](https://github.com/devadd2105-max/Access-Audit) | identity | sign-in logs and account lists | 204/204 planted attacks caught (held-out practice organisations) | Misses: slow spray: one guess every 50 minutes for a day; Misses: spray from 30 addresses, one guess each; Misses: stolen password used through a proxy in the same city |
 | [Log-Lens](https://github.com/devadd2105-max/Log-Lens) | identity | SSH and web server logs | 0 false alarms across all five techniques (10 days not used to write the rules) | The simulator and the rules share a blind spot; Signatures also flag harmless text; One change was made after testing |
+| [Hop-Watch](https://github.com/devadd2105-max/Hop-Watch) | identity | Windows events, SSH and network logs between machines | 359/367 planted attacks caught (100 held-out practice weeks) | It reads saved logs after the fact; What it sees depends on logging; Learning assumes the first days are clean |
 | [Secret-Sweep](https://github.com/devadd2105-max/Secret-Sweep) | code | code and config files | 1,434/1,434 planted secrets found (100 held-out practice projects) | It reads text only; It cannot tell whether a key still works; It finds secrets someone left by mistake |
 | [Dep-Audit](https://github.com/devadd2105-max/Dep-Audit) | dependencies | lock files and requirements | 221/221 npm audit advisories matched (OWASP NodeGoat) | It knows only what OSV knows, as of the day the copy was built; No lock file, no answer; Only what the files declare |
 | [Web-Guard](https://github.com/devadd2105-max/Web-Guard) | web | saved responses and certificates | 388/390 planted weaknesses found (held-out practice sites) | Only what you saved; No revocation or Certificate Transparency; No signature check |

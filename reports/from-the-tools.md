@@ -1,6 +1,6 @@
 # Defence-Hub report
 
-266 alerts from 13 tools (52 events after folding repeats) became **39 incidents**; 0 look like an attack across several layers.
+273 alerts from 14 tools (57 events after folding repeats) became **42 incidents**; 0 look like an attack across several layers.
 
 Left out of the joining because many machines share them: `host:practice-org`
 
@@ -77,6 +77,28 @@ First step: Block 192.0.2.254 if it is not yours, and check the targeted account
 
 ## INC-005: check: one strong signal (high, score 36)
 
+2026-11-06 18:45:39Z to 2026-11-06 18:45:41Z. Layers: identity. Stages: Execution → Lateral Movement.
+
+| Time | Layer | Tool | ATT&CK | What | Who |
+|---|---|---|---|---|---|
+| 2026-11-06 18:45:39Z | identity | hop-watch | T1570 Lateral Movement | user009 copied a.bat to WS025's C$ share from WS009 (10.20.1.28) (x2) | WS025 user user009 -> 10.20.1.28 |
+| 2026-11-06 18:45:41Z | identity | hop-watch | T1053.005 Execution | A scheduled task was created on WS025 from WS009 (10.20.1.28) | WS025 user user009 -> 10.20.1.28 |
+
+First step: Find what ran a.bat on WS025 next (a service, task or WMI), and check WS009 for how the attacker got there.
+
+## INC-006: check: one strong signal (high, score 36)
+
+2026-11-08 22:41:37Z to 2026-11-08 22:41:39Z. Layers: identity. Stages: Execution → Lateral Movement.
+
+| Time | Layer | Tool | ATT&CK | What | Who |
+|---|---|---|---|---|---|
+| 2026-11-08 22:41:37Z | identity | hop-watch | T1570 Lateral Movement | user021 copied update.exe to APP02's C$ share from WS021 (10.20.1.40) (x2) | APP02 user user021 -> 10.20.1.40 |
+| 2026-11-08 22:41:39Z | identity | hop-watch | T1053.005 Execution | A scheduled task was created on APP02 from WS021 (10.20.1.40) | APP02 user user021 -> 10.20.1.40 |
+
+First step: Find what ran update.exe on APP02 next (a service, task or WMI), and check WS021 for how the attacker got there.
+
+## INC-007: check: one strong signal (high, score 36)
+
 2026-11-30 01:16:09Z to 2026-11-30 01:55:30Z. Layers: network. Stages: Credential Access → Discovery.
 
 | Time | Layer | Tool | ATT&CK | What | Who |
@@ -86,7 +108,7 @@ First step: Block 192.0.2.254 if it is not yours, and check the targeted account
 
 First step: Check the server's own sign-in log for a success from this address; block it if not expected.
 
-## INC-006: check: one strong signal (high, score 36)
+## INC-008: check: one strong signal (high, score 36)
 
 2027-03-03 16:00:46Z to 2027-03-03 16:00:46Z. Layers: identity. Stages: Initial Access → Credential Access.
 
@@ -97,7 +119,7 @@ First step: Check the server's own sign-in log for a success from this address; 
 
 First step: Treat the account as compromised: end its sessions, reset its password and review what it did after signing in.
 
-## INC-007: check: one strong signal (high, score 36)
+## INC-009: check: one strong signal (high, score 36)
 
 2027-03-04 03:13:09Z to 2027-03-04 03:13:09Z. Layers: web. Stages: Reconnaissance → Initial Access.
 
@@ -108,7 +130,7 @@ First step: Treat the account as compromised: end its sessions, reset its passwo
 
 First step: Check whether any of these requests got a 200 response, review the application's input handling and its logs for the same address.
 
-## INC-008: check: one strong signal (high, score 31)
+## INC-010: check: one strong signal (high, score 31)
 
 2026-01-20 08:20:00Z to 2026-01-20 08:20:00Z. Layers: network. Stages: Exfiltration.
 
@@ -118,7 +140,7 @@ First step: Check whether any of these requests got a 200 response, review the a
 
 First step: Find which process sent it, and what files it touched just before.
 
-## INC-009: check: one strong signal (high, score 31)
+## INC-011: check: one strong signal (high, score 31)
 
 2026-01-20 08:20:00Z to 2026-01-20 08:25:00Z. Layers: network. Stages: Credential Access.
 
@@ -128,7 +150,7 @@ First step: Find which process sent it, and what files it touched just before.
 
 First step: Check the SSH server's log for failed logins, then for a success after them.
 
-## INC-010: check: one strong signal (high, score 31)
+## INC-012: check: one strong signal (high, score 31)
 
 2026-01-20 08:35:00Z to 2026-01-20 08:40:00Z. Layers: network. Stages: Discovery.
 
@@ -138,7 +160,7 @@ First step: Check the SSH server's log for failed logins, then for a success aft
 
 First step: Find out what ran the scan on that host, and whether anyone there asked for it.
 
-## INC-011: check: one strong signal (high, score 31)
+## INC-013: check: one strong signal (high, score 31)
 
 2026-01-20 08:45:00Z to 2026-01-20 08:50:00Z. Layers: network. Stages: Credential Access.
 
@@ -148,7 +170,7 @@ First step: Find out what ran the scan on that host, and whether anyone there as
 
 First step: Check the SSH server's log for failed logins, then for a success after them.
 
-## INC-012: check: one strong signal (high, score 31)
+## INC-014: check: one strong signal (high, score 31)
 
 2026-01-20 09:10:00Z to 2026-01-20 09:15:00Z. Layers: network. Stages: Command And Control.
 
@@ -158,33 +180,13 @@ First step: Check the SSH server's log for failed logins, then for a success aft
 
 First step: List the domain's lookups from that host; normal sites do not need 50-character names.
 
-## INC-013: check: one strong signal (high, score 31)
+## INC-015: check: one strong signal (high, score 31)
 
 2026-11-06 07:13:00Z to 2026-11-06 07:13:00Z. Layers: email. Stages: Initial Access.
 
 | Time | Layer | Tool | ATT&CK | What | Who |
 |---|---|---|---|---|---|
 | 2026-11-06 07:13:00Z | email | mail-trace | T1566 Initial Access | Suspicious email: Update from Harbourbank <service@harbourbank.example> | -> 203.0.113.83 |
-
-First step: Do not click or open anything. Report it to IT or forward it to your organisation's phishing address.
-
-## INC-014: check: one strong signal (high, score 31)
-
-2026-11-08 20:21:00Z to 2026-11-08 20:21:00Z. Layers: email. Stages: Stealth.
-
-| Time | Layer | Tool | ATT&CK | What | Who |
-|---|---|---|---|---|---|
-| 2026-11-08 20:21:00Z | email | mail-trace | T1027.013 Stealth | Suspicious email: Update from Payroll <hr@payroll-c7a2.example> | -> 203.0.113.41 |
-
-First step: Do not click or open anything. Report it to IT or forward it to your organisation's phishing address.
-
-## INC-015: check: one strong signal (high, score 31)
-
-2026-11-08 21:24:00Z to 2026-11-08 21:24:00Z. Layers: email. Stages: -.
-
-| Time | Layer | Tool | ATT&CK | What | Who |
-|---|---|---|---|---|---|
-| 2026-11-08 21:24:00Z | email | mail-trace | T1656 | Suspicious email: Your account from Chloe Ng <chloe.ng@acme-school.example> | -> 203.0.113.83 |
 
 First step: Do not click or open anything. Report it to IT or forward it to your organisation's phishing address.
 
@@ -242,7 +244,7 @@ First step: Do not click or open anything. Report it to IT or forward it to your
 | email | Mail-Trace | 3 |
 | endpoint | Safe-Triage, File-Sentry | 9 |
 | host-config | Harden-Check | 3 |
-| identity | Access-Audit, Log-Lens | 20 |
+| identity | Access-Audit, Log-Lens, Hop-Watch | 27 |
 | web | Web-Guard | 11 |
 | code | Secret-Sweep | 18 |
 | dependencies | Dep-Audit | 138 |
@@ -252,15 +254,15 @@ First step: Do not click or open anything. Report it to IT or forward it to your
 |---|---|---|
 | Reconnaissance | Log-Lens | - |
 | Resource Development | Mail-Trace | - |
-| Initial Access | Access-Audit, Log-Lens, Mail-Trace | Dep-Audit, Harden-Check |
-| Execution | File-Sentry | Harden-Check |
-| Persistence | Access-Audit, File-Sentry, Log-Lens | Harden-Check |
-| Privilege Escalation | Access-Audit, File-Sentry, Log-Lens, Safe-Triage | Harden-Check |
-| Stealth | Access-Audit, File-Sentry, Log-Lens, Mail-Trace, Safe-Triage | Harden-Check |
+| Initial Access | Access-Audit, Hop-Watch, Log-Lens, Mail-Trace | Dep-Audit, Harden-Check |
+| Execution | File-Sentry, Hop-Watch | Harden-Check |
+| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens | Harden-Check |
+| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Safe-Triage | Harden-Check |
+| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Mail-Trace, Safe-Triage | Harden-Check |
 | Defense Impairment | File-Sentry | Harden-Check, Web-Guard |
-| Credential Access | Access-Audit, File-Sentry, Log-Lens, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
+| Credential Access | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
 | Discovery | Packet-Trail, Wire-Watch | Harden-Check |
-| Lateral Movement | **none** | Harden-Check |
+| Lateral Movement | Hop-Watch | Harden-Check |
 | Collection | Packet-Trail | Harden-Check, Web-Guard |
 | Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
@@ -286,6 +288,7 @@ Not covered by any tool:
 | [Harden-Check](https://github.com/devadd2105-max/Harden-Check) | host-config | a Linux machine's settings | 19,000/19,000 SSH settings match sshd -T (1,000 held-out random configs) | It reads settings; it does not test them; PAM @include lines are not followed, and only common-auth, system-auth and password-auth are read.; Kernel defaults differ between distributions and kernel builds |
 | [Access-Audit](https://github.com/devadd2105-max/Access-Audit) | identity | sign-in logs and account lists | 204/204 planted attacks caught (held-out practice organisations) | Misses: slow spray: one guess every 50 minutes for a day; Misses: spray from 30 addresses, one guess each; Misses: stolen password used through a proxy in the same city |
 | [Log-Lens](https://github.com/devadd2105-max/Log-Lens) | identity | SSH and web server logs | 0 false alarms across all five techniques (10 days not used to write the rules) | The simulator and the rules share a blind spot; Signatures also flag harmless text; One change was made after testing |
+| [Hop-Watch](https://github.com/devadd2105-max/Hop-Watch) | identity | Windows events, SSH and network logs between machines | 359/367 planted attacks caught (100 held-out practice weeks) | It reads saved logs after the fact; What it sees depends on logging; Learning assumes the first days are clean |
 | [Secret-Sweep](https://github.com/devadd2105-max/Secret-Sweep) | code | code and config files | 1,434/1,434 planted secrets found (100 held-out practice projects) | It reads text only; It cannot tell whether a key still works; It finds secrets someone left by mistake |
 | [Dep-Audit](https://github.com/devadd2105-max/Dep-Audit) | dependencies | lock files and requirements | 221/221 npm audit advisories matched (OWASP NodeGoat) | It knows only what OSV knows, as of the day the copy was built; No lock file, no answer; Only what the files declare |
 | [Web-Guard](https://github.com/devadd2105-max/Web-Guard) | web | saved responses and certificates | 388/390 planted weaknesses found (held-out practice sites) | Only what you saved; No revocation or Certificate Transparency; No signature check |

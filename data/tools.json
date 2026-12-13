@@ -296,6 +296,46 @@
    ]
   },
   {
+   "tool": "Hop-Watch",
+   "layer": "identity",
+   "sees": "Windows events, SSH and network logs between machines",
+   "repo": "devadd2105-max/Hop-Watch",
+   "page": "https://devadd2105-max.github.io/Hop-Watch/",
+   "results": [
+    "359/367 planted attacks caught (100 held-out practice weeks)",
+    "16/19 public attack recordings caught (held-out OTRF recordings)",
+    "6.6 false alarms per week (busy practice network)"
+   ],
+   "limits": [
+    "It reads saved logs after the fact",
+    "What it sees depends on logging",
+    "Learning assumes the first days are clean",
+    "Practice is simpler than a real network",
+    "Kerberos ticket attacks and cloud identity are not covered"
+   ],
+   "techniques": [
+    "T1003.001",
+    "T1021",
+    "T1021.001",
+    "T1021.002",
+    "T1021.003",
+    "T1021.004",
+    "T1021.006",
+    "T1047",
+    "T1053.005",
+    "T1059.001",
+    "T1078",
+    "T1204",
+    "T1210",
+    "T1543.003",
+    "T1546.003",
+    "T1550.002",
+    "T1569.002",
+    "T1570",
+    "T1574.001"
+   ]
+  },
+  {
    "tool": "Secret-Sweep",
    "layer": "code",
    "sees": "code and config files",

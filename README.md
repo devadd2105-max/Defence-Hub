@@ -6,7 +6,7 @@
 
 # Defence-Hub
 
-Joins the alerts from fourteen separate defensive tools into incidents. Each tool watches one layer (network, DNS, email, endpoint, host settings, identity, web, code, dependencies, threat intel) and writes the shared `defence-alert/1` format, or its own report. Defence-Hub reads them all, ties alerts together when they share a machine, address, account, domain or file hash within a time window, puts each incident's steps in order on an [MITRE ATT&CK](https://attack.mitre.org) timeline, and ranks the incidents so that an attack seen on several layers comes first. It also draws a **coverage map**: which tool covers which layer and ATT&CK stage, what each tool says it cannot do, and what no tool covers.
+Joins the alerts from fifteen separate defensive tools into incidents. Each tool watches one layer (network, DNS, email, endpoint, host settings, identity, web, code, dependencies, threat intel) and writes the shared `defence-alert/1` format, or its own report. Defence-Hub reads them all, ties alerts together when they share a machine, address, account, domain or file hash within a time window, puts each incident's steps in order on an [MITRE ATT&CK](https://attack.mitre.org) timeline, and ranks the incidents so that an attack seen on several layers comes first. It also draws a **coverage map**: which tool covers which layer and ATT&CK stage, what each tool says it cannot do, and what no tool covers.
 
 The idea is **defence in depth**. No single tool is enough and no set of tools makes a system impenetrable. What the set gives you is more than one chance to notice an attacker, and a way to see that the failed sign-ins, the new SSH key and the port scan were one person.
 
@@ -76,7 +76,7 @@ Held-out chains joined whole, by kind:
 
 The leaver chain is the weakest: a person is tied to the first machine listed for them, and the leaver's account is often used on a machine they do not own.
 
-**On the real tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 266 alerts from 13 tools, from each tool's own practice data, became 39 incidents. None is labelled "likely attack", which is right: each tool's sample comes from a different made-up network, so there is nothing real to join across layers. The one cross-tool join it made is a fair one: File-Sentry's and Secret-Sweep's samples both name a machine called demo-laptop, so the leaked keys were attached to that machine's incident as weaknesses.
+**On the real tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 273 alerts from 14 tools, from each tool's own practice data, became 42 incidents. None is labelled "likely attack", which is right: each tool's sample comes from a different made-up network, so there is nothing real to join across layers. The one cross-tool join it made is a fair one: File-Sentry's and Secret-Sweep's samples both name a machine called demo-laptop, so the leaked keys were attached to that machine's incident as weaknesses.
 
 **A practice week** ([reports/practice-week.md](reports/practice-week.md), seed 7): 55 alerts from 11 tools became 36 incidents. The top one is the planted SSH takeover, in order: 283 failed sign-ins (Log-Lens), the account `backup` signing in from the same address, a new SSH key for `backup` and a new cron job (File-Sentry), then a port scan from that server (Wire-Watch). The planted password spray is third, labelled "check: one strong signal" because it was seen on one layer only.
 
@@ -94,7 +94,7 @@ Damage test: 600 runs on damaged and shuffled inputs, 0 crashes. Tests: 13 pass.
 
 The full map is in [reports/coverage.md](reports/coverage.md). In short:
 
-- Every ATT&CK stage has at least one tool that detects it **except Lateral Movement**: Harden-Check finds the weak settings it relies on, but nothing watches for one machine signing in to another.
+- Every ATT&CK stage has at least one tool that detects it. Lateral Movement, the last gap, is now watched by Hop-Watch (PsExec, WMI, remoting, DCOM, remote tasks, admin-share copies, new paths between machines), and Harden-Check finds the weak settings it relies on.
 - **Not covered by any tool:** recovery (nothing checks that backups exist, are offline and can be restored), cloud accounts and their settings, phones and tablets, people (training, phishing drills, reporting), and live response. Every tool reads saved files after the fact; none blocks anything.
 - Each tool's own limits, from its README, are listed beside it in the map.
 
