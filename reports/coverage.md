@@ -5,7 +5,7 @@
 | network | Wire-Watch, Packet-Trail, Firewall-Lint |  |
 | dns | Domain-Sift |  |
 | email | Mail-Trace |  |
-| endpoint | Safe-Triage, File-Sentry, Proc-Sentry |  |
+| endpoint | Safe-Triage, File-Sentry, Proc-Sentry, Host-Watch |  |
 | host-config | Harden-Check |  |
 | identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield, Vendor-Watch |  |
 | web | Web-Guard, Front-Gate, Flood-Watch |  |
@@ -21,16 +21,16 @@
 | Reconnaissance | Front-Gate, Log-Lens | - |
 | Resource Development | Mail-Trace | - |
 | Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace | Cloud-Lint, Dep-Audit, Harden-Check, Vendor-Watch |
-| Execution | File-Sentry, Front-Gate, Hop-Watch, Proc-Sentry | Harden-Check |
-| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Proc-Sentry | Cloud-Lint, Harden-Check, Vendor-Watch |
-| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
-| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Proc-Sentry, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
-| Defense Impairment | File-Sentry, Proc-Sentry | Harden-Check, Web-Guard |
-| Credential Access | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
-| Discovery | Front-Gate, Packet-Trail, Wire-Watch | Harden-Check |
+| Execution | File-Sentry, Front-Gate, Hop-Watch, Host-Watch, Proc-Sentry | Harden-Check |
+| Persistence | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Proc-Sentry | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Stealth | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Mail-Trace, Proc-Sentry, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Defense Impairment | File-Sentry, Host-Watch, Proc-Sentry | Harden-Check, Web-Guard |
+| Credential Access | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
+| Discovery | Front-Gate, Host-Watch, Packet-Trail, Wire-Watch | Harden-Check |
 | Lateral Movement | Hop-Watch | Harden-Check |
-| Collection | Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Web-Guard |
-| Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Proc-Sentry, Wire-Watch | Harden-Check |
+| Collection | Host-Watch, Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Web-Guard |
+| Command And Control | Domain-Sift, File-Sentry, Host-Watch, Packet-Trail, Proc-Sentry, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
 | Impact | Backup-Check, File-Sentry, Flood-Watch | Harden-Check |
 
@@ -74,3 +74,4 @@ Not covered by any tool:
 | [Data-Sweep](https://github.com/devadd2105-max/Defence-Hub) | code | personal data in text files |  | Text files under 5 MB only: not inside PDFs, Office files, images, archives or databases; Names, addresses, emails and phone numbers are not looked for; Some random numbers will pass the check digit |
 | [Flood-Watch](https://github.com/devadd2105-max/Defence-Hub) | web | web server access logs |  | It reports after reading the log; A flood large enough to fill your connection has to be absorbed by your provider, not by your server |
 | [Live-Watch](https://github.com/devadd2105-max/Defence-Hub) | response | alerts as they arrive |  | One process and one SQLite file; It re-joins the latest 5,000 alerts each time something new arrives; A stolen agent key lets an attacker send false alerts until you replace the key |
+| [Host-Watch](https://github.com/devadd2105-max/Defence-Hub) | endpoint | Windows event and Sysmon logs from one machine | 45/58 unseen public attack recordings alerted (41 ignoring log clearing) | Moving between machines is mostly missed; A single command that lists users or groups is not alerted; Easy disguises get past it |

@@ -9,7 +9,7 @@ python3 -m livewatch ship --agent laptop ../../some-alerts.jsonl
 python3 -m unittest discover -s tests
 ```
 
-Inside Defence-Hub it uses the graph engine to join alerts. Copied out on its own, it still collects and lists them.
+To join alerts into incidents it needs [Defence-Hub](https://github.com/devadd2105-max/Defence-Hub): run it from inside that repo, or clone Defence-Hub into the same folder as this one. On its own it still collects and lists them.
 
 ## How it protects itself
 - Each agent signs every request with its own key (HMAC-SHA256). Old, repeated and unsigned requests are refused.

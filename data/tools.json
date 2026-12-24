@@ -621,6 +621,70 @@
     "Shipping is over plain HTTP on the same machine"
    ],
    "techniques": []
+  },
+  {
+   "tool": "Host-Watch",
+   "layer": "endpoint",
+   "sees": "Windows event and Sysmon logs from one machine",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://devadd2105-max.github.io/host-watch/",
+   "results": [
+    "45/58 unseen public attack recordings alerted (41 ignoring log clearing)"
+   ],
+   "limits": [
+    "Moving between machines is mostly missed",
+    "A single command that lists users or groups is not alerted",
+    "Easy disguises get past it",
+    "It reads logs after the fact",
+    "Tested on lab recordings only"
+   ],
+   "techniques": [
+    "T1003",
+    "T1003.001",
+    "T1003.002",
+    "T1003.003",
+    "T1003.006",
+    "T1037.001",
+    "T1047",
+    "T1053.005",
+    "T1055",
+    "T1056.002",
+    "T1059.001",
+    "T1059.005",
+    "T1082",
+    "T1087",
+    "T1098",
+    "T1105",
+    "T1112",
+    "T1136.001",
+    "T1140",
+    "T1197",
+    "T1204.002",
+    "T1218",
+    "T1218.001",
+    "T1218.002",
+    "T1218.003",
+    "T1218.004",
+    "T1218.005",
+    "T1218.010",
+    "T1218.011",
+    "T1220",
+    "T1505.003",
+    "T1543.003",
+    "T1546.003",
+    "T1546.012",
+    "T1546.015",
+    "T1547.001",
+    "T1547.004",
+    "T1547.005",
+    "T1548.002",
+    "T1555.004",
+    "T1558",
+    "T1685",
+    "T1685.001",
+    "T1685.005",
+    "T1686.003"
+   ]
   }
  ]
 }

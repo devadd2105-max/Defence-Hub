@@ -28,6 +28,7 @@ Three of the eighteen tools act while an attack happens: **Front-Gate** refuses 
 |---|---|---|
 | [live-watch](modules/live-watch) | Collects signed alerts from agents as they happen | `python3 -m livewatch serve` |
 | [proc-sentry](modules/proc-sentry) | Watches programs start and connect on Linux | `sudo python3 -m procsentry watch` |
+| [host-watch](modules/host-watch) | Attacks on a Windows machine, from its event logs | `python3 -m hostwatch check LOGS` |
 | [backup-check](modules/backup-check) | Tests that a backup actually restores | `python3 -m backupcheck SOURCE BACKUPS` |
 | [cloud-lint](modules/cloud-lint) | Risky settings in AWS exports | `python3 -m cloudlint samples/*` |
 | [vendor-watch](modules/vendor-watch) | Supplier risks and leftover accounts | `python3 -m vendorwatch --accounts samples/accounts.csv` |
@@ -98,7 +99,7 @@ Practice weeks have 30 to 60 machines, a week of noise and one to five planted a
 
 **On the older tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 273 alerts from 14 tools became 43 incidents, none labelled "likely attack", which is right because the samples come from unrelated made-up networks.
 
-**Public attack data.** On [OTRF's recordings](reports/public-data.md) the Windows-log tools raised an alert on 26 of 29 lateral movement recordings, but on only 15 of 89 recordings none of the tools had been scored on. Persistence, execution and defense evasion on Windows machines are the biggest gap.
+**Public attack data.** On [OTRF's recordings](reports/public-data.md) the earlier Windows-log tools alerted on 16 of 58 recordings held back for testing; with Host-Watch added, 51 of 58. Moving between machines is Hop-Watch's job, and Host-Watch covers what happens on the machine itself.
 
 **Asset list.** `python3 -m defencehub assets LOGS... --out assets.csv` builds it from Sysmon, sign-in and DHCP logs. How the joining works: [docs/correlation-engine.md](docs/correlation-engine.md).
 

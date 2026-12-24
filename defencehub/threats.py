@@ -4,7 +4,7 @@ Levels: 'stops' (can block some of it while it happens), 'reduces' (finds weakne
 'detects' (reports it), 'none'. No row means 'solved'."""
 
 THREATS = [
-    ("Ransomware", ["detects", "reduces"], ["File-Sentry", "Proc-Sentry", "Backup-Check", "Harden-Check", "Reflex"],
+    ("Ransomware", ["detects", "reduces"], ["File-Sentry", "Proc-Sentry", "Host-Watch", "Backup-Check", "Harden-Check", "Reflex"],
      "Keep one backup offline. Practise restoring it.", "It detects encryption after it starts and does not undo it."),
     ("Stolen or guessed passwords", ["stops", "detects"], ["Login-Shield", "Access-Audit", "Log-Lens", "Vendor-Watch", "Reflex"],
      "Turn on MFA everywhere.", "A correct password used slowly from a normal-looking place can pass."),
@@ -12,9 +12,9 @@ THREATS = [
      "Confirm any payment change by phone on a known number.", "It checks saved emails and does not stop one arriving."),
     ("Phone and message scams", ["none"], [], "Never read out a one-time code. Call back on a number you already have.",
      "No tool here sees calls, SMS or chat apps."),
-    ("Web application attacks", ["stops", "detects", "reduces"], ["Front-Gate", "Web-Guard", "Log-Lens", "Proc-Sentry"],
+    ("Web application attacks", ["stops", "detects", "reduces"], ["Front-Gate", "Web-Guard", "Log-Lens", "Proc-Sentry", "Host-Watch"],
      "Fix the flaw in the code. A filter in front is a second line.", "New or disguised attacks can get through a filter."),
-    ("Unpatched software and zero-days", ["reduces", "detects"], ["Dep-Audit", "Harden-Check", "Proc-Sentry"],
+    ("Unpatched software and zero-days", ["reduces", "detects"], ["Dep-Audit", "Harden-Check", "Proc-Sentry", "Host-Watch"],
      "Update quickly and switch off what you do not use.", "An unknown flaw has no entry to match. Only what follows it may be seen."),
     ("Supplier or vendor breach", ["reduces"], ["Vendor-Watch", "Data-Sweep"],
      "Give suppliers less data and require MFA and breach notice.", "Nothing here can see inside a supplier."),
@@ -29,7 +29,7 @@ THREATS = [
     ("Human error (wrong recipient, published file)", ["reduces"], ["Secret-Sweep", "Data-Sweep", "Cloud-Lint"],
      "Check recipients and use link sharing with expiry.", "Sending the wrong file to a person is not seen."),
     ("Request floods (DDoS)", ["detects"], ["Flood-Watch"], "Use a provider with flood protection.", "It cannot absorb traffic."),
-    ("Long-term state-backed intrusion", ["detects"], ["Hop-Watch", "Packet-Trail", "Proc-Sentry", "Domain-Sift"],
+    ("Long-term state-backed intrusion", ["detects"], ["Hop-Watch", "Packet-Trail", "Proc-Sentry", "Host-Watch", "Domain-Sift"],
      "Keep logs for months and review them.", "A careful, well-funded attacker can stay under every threshold."),
     ("Lost, stolen or compromised phones", ["none"], [], "Screen lock, encryption, updates and remote wipe.", "Phones are not covered."),
     ("Theft of physical devices or media", ["none"], [], "Encrypt disks and lock things away.", "No tool here covers physical security."),

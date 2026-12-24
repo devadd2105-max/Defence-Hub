@@ -55,3 +55,7 @@ Adding the two Packet-Trail alerts to day 2 did not join them to the Windows ale
 ## Not covered by this test
 
 The web, email, DNS, code, dependency, cloud and recovery tools: this collection has little or nothing they read. Linux recordings in the collection were not run.
+
+## Added later: Host-Watch
+
+The gap on Windows machines led to [Host-Watch](../modules/host-watch). Its rules were written from half of the atomic recordings and scored on the other half: an alert on 45 of 58 (Hop-Watch and Access-Audit: 16; all three: 51). The method is in [its own report](../modules/host-watch/reports/public-data.md).

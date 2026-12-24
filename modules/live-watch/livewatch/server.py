@@ -17,7 +17,12 @@ MAX_BODY, MAX_LINES, WINDOW = 1_000_000, 2000, 300
 
 def hub():
     """Defence-Hub does the joining. Without it, live-watch still collects and lists alerts."""
-    sys.path.append(os.path.abspath(os.path.join(HERE, "..", "..", "..")))
+    # inside Defence-Hub it is three folders up; as a separate clone, Defence-Hub sits beside this one
+    for up in (("..", "..", ".."), ("..", "..", "Defence-Hub"), ("..", "..", "defence-hub")):
+        root = os.path.abspath(os.path.join(HERE, *up))
+        if os.path.isdir(os.path.join(root, "defencehub")):
+            sys.path.append(root)
+            break
     try:
         from defencehub import adapters, correlate, graph
         return adapters, correlate, graph

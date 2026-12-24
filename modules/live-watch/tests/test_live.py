@@ -46,6 +46,8 @@ class Live(unittest.TestCase):
             return e.code, None
 
     def test_signed_alert_is_joined(self):
+        if not self.app.hub:
+            self.skipTest("joining needs Defence-Hub beside this folder")
         self.assertEqual(self.post(alert())[1]["accepted"], 1)
         self.post(alert(tool="file-sentry", layer="endpoint", technique="T1053.003", title="new cron", ip="", time="2026-11-20T01:30:00+00:00"))
         incidents = self.app.incidents()["incidents"]
