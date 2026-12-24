@@ -2,7 +2,10 @@
 characters of the password's SHA-1 hash are sent. The password and the full hash stay on this machine."""
 import csv
 import hashlib
+import io
+import re
 import urllib.request
+from urllib.parse import urlsplit
 
 from .alerts import make
 
@@ -17,29 +20,54 @@ def fetch(prefix):
 
 def seen(password, get=fetch):
     h = hashlib.sha1(password.encode("utf-8", "surrogatepass")).hexdigest().upper()
-    for row in get(h[:5]).splitlines():
+    rows = [r.strip() for r in get(h[:5]).splitlines() if r.strip()]
+    # A Wi-Fi sign-in page or an error page must never read as "not breached".
+    if not rows or not all(re.fullmatch(r"[0-9A-Fa-f]{35}:\d+", r) for r in rows):
+        raise ValueError("the breach service sent an unexpected reply")
+    for row in rows:
         tail, _, n = row.partition(":")
-        if tail.strip().upper() == h[5:] and n.strip().isdigit():
+        if tail.upper() == h[5:]:
             return int(n)
     return 0
 
 
+def plain_site(url):
+    """The address without any sign-in details or query, which can hold secrets."""
+    try:
+        p = urlsplit(url)
+        return f"{p.scheme}://{p.netloc.rsplit('@', 1)[-1]}{p.path}" if p.netloc else url.split("?")[0]
+    except ValueError:
+        return "?"
+
+
 def read_export(path):
-    """A browser or password manager's CSV export. Returns (site, user, password) rows."""
-    with open(path, newline="", encoding="utf-8-sig", errors="replace") as fh:
-        reader, out = csv.DictReader(fh), []
-        while True:
-            try:
-                r = next(reader, None)
-            except csv.Error:
-                continue
-            if r is None:
-                return out
+    """A browser or password manager's CSV export. Returns (site, user, password) rows.
+    Anything that cannot be read in full is an error, so nothing is cleared by being skipped."""
+    with open(path, "rb") as fh:
+        raw = fh.read(50_000_000)
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252")          # raises ValueError if it is not text at all
+    first = text.split("\n", 1)[0]
+    csv.field_size_limit(10_000_000)
+    try:
+        reader = csv.DictReader(io.StringIO(text, newline=""), delimiter=max(",;\t", key=first.count))
+        names = {(k or "").strip().lower() for k in reader.fieldnames or []}
+        if not names & {"password", "login_password"}:
+            raise ValueError("no password column was found in the export")
+        out = []
+        for r in reader:
             r = {k.strip().lower(): v for k, v in r.items() if k and isinstance(v, str)}
             pw = r.get("password") or r.get("login_password")
             if pw:
-                out.append((r.get("url") or r.get("login_uri") or r.get("name") or "?",
+                out.append((plain_site(r.get("url") or r.get("login_uri") or r.get("name") or "?"),
                             r.get("username") or r.get("login_username") or "", pw))
+    except csv.Error as e:
+        raise ValueError(f"the export could not be read: {e}")
+    if not out:
+        raise ValueError("the export holds no passwords")
+    return out
 
 
 def check(rows, get=fetch):

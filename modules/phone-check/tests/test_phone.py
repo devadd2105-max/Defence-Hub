@@ -19,10 +19,19 @@ class T(unittest.TestCase):
 
     def test_clean_and_empty(self):
         clean = dict(patch="2026-12-01", adb_wifi="0", accessibility="null", listeners="null",
-                     packages="", admins="", lock_disabled="false", encryption="encrypted")
+                     packages="", system="package:android", admins="Current Device Policy Manager state:", lock_disabled="false", encryption="encrypted")
         self.assertEqual(check(clean, date(2026, 12, 24)), [])
         self.assertIn("Not checked", check({})[0]["title"])
 
+    def test_system_looking_name_is_not_trusted(self):
+        out = check({"system": "package:com.android.settings", "packages": "package:com.google.spy  installer=null",
+                     "accessibility": "com.google.spy/.S"}, date(2026, 12, 24))
+        self.assertTrue(any(a["entity"] == "com.google.spy" and a["severity"] == "high" for a in out))
+
+    def test_odd_answers_are_not_passes(self):
+        out = check(dict(patch="garbage", lock_disabled="", encryption="", admins="Permission Denial"), date(2026, 12, 24))
+        for k in ("patch", "lock_disabled", "encryption", "admins"):
+            self.assertIn(k, out[-1]["title"])
 
 if __name__ == "__main__":
     unittest.main()

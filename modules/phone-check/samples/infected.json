@@ -4,7 +4,8 @@
  "accessibility": "com.free.cleaner/com.free.cleaner.Svc",
  "listeners": "com.free.cleaner/.Listen",
  "packages": "package:com.free.cleaner  installer=null\npackage:com.whatsapp  installer=com.android.vending",
- "admins": "  Enabled Device Admins (User 0):\n    com.free.cleaner/.Admin:\n",
+ "admins": "Current Device Policy Manager state:\n  Enabled Device Admins (User 0):\n    com.free.cleaner/.Admin:\n",
  "lock_disabled": "false",
- "encryption": "encrypted"
+ "encryption": "encrypted",
+ "system": "package:com.android.settings\npackage:com.google.android.gms"
 }

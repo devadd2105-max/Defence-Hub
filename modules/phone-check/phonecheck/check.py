@@ -11,14 +11,20 @@ COMMANDS = {
     "accessibility": "settings get secure enabled_accessibility_services",
     "listeners": "settings get secure enabled_notification_listeners",
     "packages": "pm list packages -3 -i",
+    "system": "pm list packages -s",
     "admins": "dumpsys device_policy",
     "lock_disabled": "locksettings get-disabled",
     "encryption": "getprop ro.crypto.state",
 }
 STORES = {"com.android.vending", "com.sec.android.app.samsungapps", "com.huawei.appmarket", "com.xiaomi.mipicks",
           "com.amazon.venezia", "com.heytap.market", "com.oppo.market", "com.vivo.appstore"}
-# Names starting like this are the phone maker's or Google's own services.
-TRUSTED = ("com.google.", "com.android.", "com.samsung.", "com.sec.")
+# What each answer must look like. Anything else is "not checked", never "fine".
+EXPECTED = {
+    "patch": r"\d{4}-\d\d-\d\d", "adb_wifi": r"0|1|null", "lock_disabled": r"true|false",
+    "encryption": r"encrypted|unencrypted|unsupported",
+    "accessibility": r"null||[^\s]+/[^\s]+", "listeners": r"null||[^\s]+/[^\s]+",
+    "packages": r"(?s)(package:.*)?", "system": r"(?s)package:.*", "admins": r"(?s).*Device Polic.*",
+}
 
 
 def collect(adb="adb"):
@@ -37,6 +43,10 @@ def services(text):
 
 def check(facts, today=None):
     today, out = today or date.today(), []
+    bad = [k for k in COMMANDS if facts.get(k) is None or not re.fullmatch(EXPECTED[k], facts[k].strip())]
+    facts = {k: v for k, v in facts.items() if k not in bad}
+    # Only apps the phone itself lists as part of the system are trusted. A name proves nothing.
+    system = set(re.findall(r"^package:(\S+)", facts.get("system") or "", re.M))
 
     def alert(sev, title, step, entity="phone", tech=""):
         out.append(make(sev, title, tech, entity=entity, next_step=step))
@@ -51,12 +61,12 @@ def check(facts, today=None):
         pass
     outside = {}
     for m in re.finditer(r"^package:(\S+)\s+installer=(\S+)", facts.get("packages") or "", re.M):
-        if m.group(2) not in STORES and not m.group(1).startswith(TRUSTED):
+        if m.group(2) not in STORES:
             outside[m.group(1)] = m.group(2)
     powers = {}
     for key, what in (("accessibility", "control the screen"), ("listeners", "read your notifications, including one-time codes")):
         for app in services(facts.get(key)):
-            if not app.startswith(TRUSTED):
+            if app not in system:
                 powers.setdefault(app, []).append(what)
     for app, what in powers.items():
         sev = "high" if app in outside else "medium"
@@ -65,7 +75,7 @@ def check(facts, today=None):
         alert("medium", "App was not installed from an app store", "Uninstall it unless you know exactly where it came from.", app)
     for app in dict.fromkeys(re.findall(r"ComponentInfo\{([\w.]+)/|^\s+([a-z][\w]*(?:\.\w+)+)/[\w.$]+:\s*$", facts.get("admins") or "", re.M)):
         name = app[0] or app[1]
-        if not name.startswith(TRUSTED):
+        if name not in system:
             alert("medium", "An app is a device administrator", "Remove it unless it is your work or school's.", name)
     if (facts.get("lock_disabled") or "").strip() == "true":
         alert("high", "No screen lock", "Set a PIN or password.")
@@ -73,7 +83,6 @@ def check(facts, today=None):
         alert("medium", "Wireless debugging is on", "Turn it off in Developer options.")
     if (facts.get("encryption") or "").strip() == "unencrypted":
         alert("high", "Storage is not encrypted", "Turn encryption on in security settings.")
-    unread = [k for k in COMMANDS if facts.get(k) is None]
-    if unread:
-        alert("low", "Not checked: " + ", ".join(unread), "Look at these settings on the phone yourself.")
+    if bad:
+        alert("low", "Not checked: " + ", ".join(bad), "Look at these settings on the phone yourself.")
     return out
