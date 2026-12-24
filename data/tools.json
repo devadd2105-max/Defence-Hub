@@ -627,7 +627,7 @@
    "layer": "endpoint",
    "sees": "Windows event and Sysmon logs from one machine",
    "repo": "devadd2105-max/Defence-Hub",
-   "page": "https://devadd2105-max.github.io/host-watch/",
+   "page": "https://devadd2105-max.github.io/Host-Watch/",
    "results": [
     "45/58 unseen public attack recordings alerted (41 ignoring log clearing)"
    ],

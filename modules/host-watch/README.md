@@ -1,6 +1,6 @@
 # Host-Watch
 
-Finds attacks on a Windows machine itself, from its event logs: programs that should not be running, passwords being stolen, logging being switched off, and ways of staying on the machine. Also published on its own as [Host-Watch](https://github.com/devadd2105-max/host-watch). It is the Windows host detector in the [Defence-Hub](https://github.com/devadd2105-max/Defence-Hub) set, and also runs on its own with nothing but Python.
+Finds attacks on a Windows machine itself, from its event logs: programs that should not be running, passwords being stolen, logging being switched off, and ways of staying on the machine. Also published on its own as [Host-Watch](https://github.com/devadd2105-max/Host-Watch). It is the Windows host detector in the [Defence-Hub](https://github.com/devadd2105-max/Defence-Hub) set, and also runs on its own with nothing but Python.
 
 ```
 python3 -m hostwatch check LOGS_FOLDER
