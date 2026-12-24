@@ -1,0 +1,127 @@
+{
+ "front-gate test": {
+  "norm": {
+   "flagged": 0,
+   "of": 6434,
+   "percent": 0.0,
+   "ci95": [
+    0.0,
+    0.1
+   ]
+  },
+  "sqli": {
+   "flagged": 3526,
+   "of": 3617,
+   "percent": 97.5,
+   "ci95": [
+    96.9,
+    97.9
+   ]
+  },
+  "xss": {
+   "flagged": 162,
+   "of": 177,
+   "percent": 91.5,
+   "ci95": [
+    86.5,
+    94.8
+   ]
+  },
+  "cmdi": {
+   "flagged": 24,
+   "of": 30,
+   "percent": 80.0,
+   "ci95": [
+    62.7,
+    90.5
+   ]
+  },
+  "path-traversal": {
+   "flagged": 45,
+   "of": 97,
+   "percent": 46.4,
+   "ci95": [
+    36.8,
+    56.3
+   ]
+  },
+  "all attacks": {
+   "flagged": 3757,
+   "of": 3921,
+   "percent": 95.8,
+   "ci95": [
+    95.1,
+    96.4
+   ]
+  }
+ },
+ "front-gate train": {
+  "norm": {
+   "flagged": 0,
+   "of": 12870,
+   "percent": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "sqli": {
+   "flagged": 7053,
+   "of": 7235,
+   "percent": 97.5,
+   "ci95": [
+    97.1,
+    97.8
+   ]
+  },
+  "xss": {
+   "flagged": 327,
+   "of": 355,
+   "percent": 92.1,
+   "ci95": [
+    88.8,
+    94.5
+   ]
+  },
+  "cmdi": {
+   "flagged": 46,
+   "of": 59,
+   "percent": 78.0,
+   "ci95": [
+    65.9,
+    86.6
+   ]
+  },
+  "path-traversal": {
+   "flagged": 95,
+   "of": 193,
+   "percent": 49.2,
+   "ci95": [
+    42.3,
+    56.2
+   ]
+  },
+  "all attacks": {
+   "flagged": 7521,
+   "of": 7842,
+   "percent": 95.9,
+   "ci95": [
+    95.4,
+    96.3
+   ]
+  }
+ },
+ "scam-check sms": {
+  "ham": {
+   "no strong sign found, which does not make it safe": 4764,
+   "be careful": 62,
+   "likely a scam": 1,
+   "of": 4827
+  },
+  "spam": {
+   "no strong sign found, which does not make it safe": 702,
+   "be careful": 45,
+   "of": 747
+  }
+ }
+}
