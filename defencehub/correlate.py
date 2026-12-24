@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 
 from . import attack
 
-POSTURE_TOOLS = {"harden-check", "secret-sweep", "dep-audit", "web-guard", "firewall-lint"}
+POSTURE_TOOLS = {"harden-check", "secret-sweep", "dep-audit", "web-guard", "firewall-lint", "cloud-lint", "vendor-watch", "data-sweep"}
 RANK = {"high": 3, "medium": 2, "low": 1}
 STOP_USERS = {"root", "admin", "administrator", "system", "guest", "nobody", "user", "test", "-", "unknown", "anonymous"}
 DOMAIN = re.compile(r"^(?=.{4,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$")

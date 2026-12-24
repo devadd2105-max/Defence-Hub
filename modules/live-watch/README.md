@@ -1,0 +1,23 @@
+# Live-Watch
+
+Collects alerts as they happen, joins them into incidents and shows them in a browser. Python 3.10+, no other packages.
+
+```
+python3 -m livewatch keygen --agent laptop
+python3 -m livewatch serve --out all-alerts.jsonl       # prints a viewer token; open http://127.0.0.1:8787
+python3 -m livewatch ship --agent laptop ../../some-alerts.jsonl
+python3 -m unittest discover -s tests
+```
+
+Inside Defence-Hub it uses the graph engine to join alerts. Copied out on its own, it still collects and lists them.
+
+## How it protects itself
+- Each agent signs every request with its own key (HMAC-SHA256). Old, repeated and unsigned requests are refused.
+- Reading needs a separate viewer token.
+- It listens on your own machine only, unless you give it a TLS certificate.
+
+## Limits
+- One process and one SQLite file. It is for a lab or a few machines, not a company.
+- It re-joins the latest 5,000 alerts each time something new arrives.
+- A stolen agent key lets an attacker send false alerts until you replace the key.
+- Shipping is over plain HTTP on the same machine. Across a network, use `--cert` and `--key`.

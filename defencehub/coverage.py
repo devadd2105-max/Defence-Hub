@@ -8,17 +8,17 @@ from . import attack
 
 # Tools that find weaknesses before an attack (settings, secrets, old packages, headers, firewall rules)
 # rather than signs of one happening.
-PREVENT = {"harden-check", "secret-sweep", "dep-audit", "web-guard", "firewall-lint"}
-LAYERS = ["network", "dns", "email", "endpoint", "host-config", "identity", "web", "code", "dependencies", "intel", "response"]
+PREVENT = {"harden-check", "secret-sweep", "dep-audit", "web-guard", "firewall-lint", "cloud-lint", "vendor-watch", "data-sweep"}
+LAYERS = ["network", "dns", "email", "endpoint", "host-config", "identity", "web", "code", "dependencies", "cloud", "recovery", "intel", "response"]
 # Tools that stop an attack while it is happening, and what they stop.
 LIVE = [("Front-Gate", "web attacks, refused before they reach the site"),
         ("Login-Shield", "password guessing, blocked at the server's firewall after the line is crossed"),
         ("Reflex", "any tool's high alert, turned into a firewall block or a locked account within seconds")]
 NOT_COVERED = [
-    ("recovery", "Nothing checks that backups exist, are kept offline or can be restored. Ransomware is detected (File-Sentry) but not recovered from."),
-    ("cloud", "Cloud accounts and their settings (storage buckets, security groups, IAM roles) are not read."),
+    ("recovery", "Backup-Check tests that a backup restores. Nothing rebuilds a machine or recovers files without a good backup."),
+    ("cloud", "Cloud-Lint reads AWS exports when you run it. There is no live cloud monitoring."),
     ("mobile", "Phones and tablets are not covered."),
-    ("people", "Training, phishing drills and reporting habits are outside what software can check."),
+    ("people", "Calls, messages, training and reporting habits are outside what software here can check."),
 ]
 
 

@@ -2,10 +2,10 @@
  "weeks": 100,
  "alerts": 6306,
  "chains": 350,
- "chains_joined_whole": "142/350",
- "chains_ranked_on_top": "284/350",
- "pair_precision": 0.603,
- "pair_recall": 0.573,
- "false_alarm_incidents_labelled_likely_attack": 5,
- "incidents": 4355
+ "chains_joined_whole": "136/350",
+ "chains_ranked_on_top": "289/350",
+ "pair_precision": 0.723,
+ "pair_recall": 0.561,
+ "false_alarm_incidents_labelled_likely_attack": 1,
+ "incidents": 4587
 }

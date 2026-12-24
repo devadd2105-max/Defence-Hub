@@ -5,7 +5,7 @@ import os
 import tempfile
 from datetime import datetime, timedelta, timezone
 
-from . import correlate
+from . import correlate, graph
 from .alerts import make
 
 T0 = datetime(2026, 11, 20, 1, 0, tzinfo=timezone.utc)
@@ -54,8 +54,8 @@ def cases():
             A("access-audit", "identity", "medium", "lee signed in from two countries", "T1078", 120, user="lee", ip="192.0.2.8")], None, (0, 1))
 
 
-def run():
-    for what, want, alerts, assets, (i, j) in cases():
+def run(engine=graph, which=None):
+    for what, want, alerts, assets, (i, j) in (which or cases)():
         for n, a in enumerate(alerts):
             a["_id"] = f"a{n}"
         path = None
@@ -65,7 +65,7 @@ def run():
                 w = csv.writer(fh)
                 w.writerow(["host", "ips", "users"])
                 w.writerows(assets)
-        r = correlate.run([dict(a) for a in alerts], assets=correlate.Assets(path))
+        r = engine.run([dict(a) for a in alerts], assets=correlate.Assets(path))
         if path:
             os.unlink(path)
         inc_of = {x: inc["id"] for inc in r["incidents"] for a in inc["alerts"] for x in a["_ids"]}
@@ -81,8 +81,8 @@ def run():
         yield what, "one incident" if want == "join" else "kept apart", said, same == (want == "join")
 
 
-def render():
+def render(engine=graph, which=None):
     out = ["| Case | Should | Defence-Hub said | Right? |", "|---|---|---|---|"]
-    for what, should, said, ok in run():
+    for what, should, said, ok in run(engine, which):
         out.append(f"| {what} | {should} | {said} | {'yes' if ok else 'no'} |")
     return "\n".join(out)

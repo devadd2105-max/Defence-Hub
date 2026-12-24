@@ -6,13 +6,36 @@
 
 # Defence-Hub
 
-Joins the alerts from eighteen separate defensive tools into incidents. Each tool watches one layer (network, DNS, email, endpoint, host settings, identity, web, code, dependencies, threat intel) and writes the shared `defence-alert/1` format, or its own report. Defence-Hub reads them all, ties alerts together when they share a machine, address, account, domain or file hash within a time window, puts each incident's steps in order on an [MITRE ATT&CK](https://attack.mitre.org) timeline, and ranks the incidents so that an attack seen on several layers comes first. It also draws a **coverage map**: which tool covers which layer and ATT&CK stage, what each tool says it cannot do, and what no tool covers.
+The centre of twenty-five defensive tools: it takes their alerts, joins them into incidents on a [MITRE ATT&CK](https://attack.mitre.org) timeline, ranks them, and shows them on one dashboard along with weaknesses, tool activity and **what is not covered**. Eighteen tools live in their own repositories; seven more live in [`modules/`](modules) and also run on their own.
 
 The idea is **defence in depth**. No single tool is enough and no set of tools makes a system impenetrable. What the set gives you is more than one chance to notice an attacker, and a way to see that the failed sign-ins, the new SSH key and the port scan were one person.
 
-Python 3.10+ with no other packages. Defence-Hub itself only reads files.
+Python 3.10+ with no other packages.
 
-Three of the tools stop attacks while they happen instead of reporting them afterwards: **Front-Gate** refuses web attacks before they reach the site, **Login-Shield** blocks password-guessing addresses at the firewall, and **Reflex** turns any tool's high alert into a firewall block or a locked account within seconds.
+## Dashboard
+
+```
+python3 -m defencehub dashboard alerts --assets assets.csv      # prints a link with a one-time viewer token
+```
+
+Any tool that writes its report into the `alerts` folder appears within a few seconds. A fixed demo with made-up data: [`reports/dashboard-demo.html`](reports/dashboard-demo.html) ([view online](https://devadd2105-max.github.io/Defence-Hub/reports/dashboard-demo.html)).
+
+Three of the eighteen tools act while an attack happens: **Front-Gate** refuses web attacks, **Login-Shield** blocks password guessing, and **Reflex** turns a high alert into a firewall block or a locked account.
+
+## Modules in this repository
+
+| Module | What it does | Try it (from inside its folder) |
+|---|---|---|
+| [live-watch](modules/live-watch) | Collects signed alerts from agents as they happen | `python3 -m livewatch serve` |
+| [proc-sentry](modules/proc-sentry) | Watches programs start and connect on Linux | `sudo python3 -m procsentry watch` |
+| [backup-check](modules/backup-check) | Tests that a backup actually restores | `python3 -m backupcheck SOURCE BACKUPS` |
+| [cloud-lint](modules/cloud-lint) | Risky settings in AWS exports | `python3 -m cloudlint samples/*` |
+| [vendor-watch](modules/vendor-watch) | Supplier risks and leftover accounts | `python3 -m vendorwatch --accounts samples/accounts.csv` |
+| [data-sweep](modules/data-sweep) | NRIC and card numbers lying in files | `python3 -m datasweep samples/` |
+| [flood-watch](modules/flood-watch) | Request floods in web logs | `python3 -m floodwatch samples/access.log` |
+| [drill-range](modules/drill-range) | Harmless attack drills with a scoreboard | `sudo python3 drill.py` |
+
+Add `--out ../../alerts/NAME.jsonl` to a module to send its findings to the dashboard.
 
 ## The tools it reads
 
@@ -38,78 +61,56 @@ Tools that write `defence-alert/1` lines are read directly. For the older tools,
 python3 -m defencehub run samples/from-the-tools --year 2026
 python3 -m defencehub run samples/practice-week --assets samples/practice-week/assets.csv --format html > report.html
 python3 -m defencehub coverage --format md
-python3 -m defencehub simulate my-week --seed 7      # make a practice week with planted attack chains
-python3 -m defencehub evaluate heldout               # score the joining on 100 unseen practice weeks
-python3 -m defencehub hard                           # the ten hard cases
+python3 -m defencehub threats                        # what the set does against each kind of incident
+python3 -m defencehub evaluate fresh                 # score the joining; add --engine simple to compare
+python3 -m defencehub hard [--unseen]                # the hard cases
 python3 -m unittest discover -s tests
 ```
 
-`run` takes any mix of files and folders. Useful options: `--assets` (a CSV of host, IP addresses and users, which ties a laptop's name to its address and its owner), `--window` (hours, default 24), `--spread` (how many machines or people can share a value before it stops counting as a link, default 6), `--ignore` (values never to join on) and `--format text|md|json|html`.
+`run` takes any mix of files and folders. Useful options: `--assets` (a CSV of host, IP addresses and users), `--org` (your email domain), `--engine graph|simple`, `--window`, `--spread`, `--ignore` and `--format text|md|json|html`.
 
-How it decides:
+How the graph engine decides:
 
-- **Folding.** The same alert repeated within an hour becomes one event with a count.
-- **Joining.** Two events join when they share a machine, address, account, domain or file hash and are within the window. Chains are followed step by step, so a slow attack can join as long as each step is close to the one before.
-- **Shared values are left out.** A value seen with many different machines or people, like the DNS server, the proxy or a CDN domain, would join everything to everything, so it is not used. Public addresses always count.
-- **Weaknesses.** Findings with no time (a weak SSH setting, a leaked key, a flawed package, a missing header) are attached to an incident when they are on the same machine, and listed as fixes otherwise.
-- **Ranking.** Highest severity first, then extra points for each extra layer, each extra ATT&CK stage and the number of alerts. An incident is labelled "likely attack" only when it is high severity, on two or more layers and two or more stages.
+- **Identities.** `ACME\jpatel` and `Jun.Patel@acme.example` are one staff account. An outside sender `lee@partner.example` is not the staff account `lee`.
+- **Weighted links.** A file hash or attacker address is strong evidence; sharing only a machine is weak.
+- **Weak alerts need more.** A medium or low alert joins through strong evidence, or soon after and in attack order. Two serious alerts can bridge seven days.
+- **Different attackers stay apart**, even on the same server.
+- **Shared values are left out**, such as a DNS server or proxy.
+- **Weaknesses** with no time are attached to incidents on the same machine.
 
 ## Results
 
-Practice weeks are made by `simulate`: 30 to 60 machines with owners, a week of ordinary noise from every layer (failed passwords, odd lookups, scans from the internet, CDN traffic), posture findings, and one to five planted attack chains of six kinds: phishing to data theft, SSH takeover, password spray to mailbox, web shell, ransomware and a leaver whose account is still used. Seeds 1 to 10 were used while building; seeds 101 to 200 were kept back and run once at the end.
+Practice weeks have 30 to 60 machines, a week of noise and one to five planted attack chains. Seeds 1 to 10 were used to tune both engines. The 2001 to 2100 set was scored only after the graph engine was finished.
 
-| Run | Chains joined whole | Chain in the top k incidents | Pair precision | Pair recall | Ordinary incidents labelled "likely attack" |
-|---|---|---|---|---|---|
-| Building weeks (10 weeks, 618 alerts, 33 chains) | 32/33 | 29/33 | 0.63 | 0.99 | 2 |
-| **Held-out weeks** (100 weeks, 6,306 alerts, 350 chains) | **329/350** | **307/350** | **0.57** | **0.97** | **26** |
-| Held-out weeks with no asset list | 142/350 | 284/350 | 0.60 | 0.57 | 5 |
+| 100 unseen weeks (6,447 alerts, 345 chains) | Simple engine | Graph engine |
+|---|---|---|
+| Chains joined whole | 321 | **328** |
+| Chain ranked in the top k | 304 | **333** |
+| Pair precision | 0.57 | **0.74** |
+| Pair recall | 0.96 | **0.99** |
+| Ordinary incidents labelled "likely attack" | 31 | **6** |
 
-"Joined whole" means every alert in the chain ended up in one incident. "Top k" means that, in a week with k planted chains, the chain's incident is among the k highest-ranked. Pair precision is the share of alert pairs put together that really belong together; it is low mostly because ordinary noise on the victim's own machine, inside the same day, gets pulled into the incident. So an incident usually holds the whole attack plus a few unrelated alerts, which the analyst has to read past.
+**Without an asset list** the engine joins only 136 of 350 chains whole (seeds 101 to 200). Keep one.
 
-Held-out chains joined whole, by kind:
+**Hard cases** ([reports/hard-cases.md](reports/hard-cases.md)): the graph engine gets **9 of 10** (simple engine: 5). The one it misses is a laptop known by name in one tool and by address in another with no asset list, where no evidence links them. It gets 6 of 6 further cases written before it was built (simple engine: 2). One author wrote the cases, the simulator and the engine, so treat these as upper bounds.
 
-| Chain | Joined whole |
-|---|---|
-| SSH takeover | 58/58 |
-| Web shell | 60/60 |
-| Ransomware | 59/60 |
-| Spray to mailbox | 57/59 |
-| Phishing to data theft | 54/57 |
-| Leaver's account still used | 41/56 |
+**Drills** ([modules/drill-range/scoreboard.md](modules/drill-range/scoreboard.md)): 9 of 9 expected catches on real processes, files and a local server, and 2 known blind spots missed.
 
-The leaver chain is the weakest: a person is tied to the first machine listed for them, and the leaver's account is often used on a machine they do not own.
-
-**On the real tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 273 alerts from 14 tools, from each tool's own practice data, became 42 incidents. None is labelled "likely attack", which is right: each tool's sample comes from a different made-up network, so there is nothing real to join across layers. The one cross-tool join it made is a fair one: File-Sentry's and Secret-Sweep's samples both name a machine called demo-laptop, so the leaked keys were attached to that machine's incident as weaknesses.
-
-**A practice week** ([reports/practice-week.md](reports/practice-week.md), seed 7): 55 alerts from 11 tools became 36 incidents. The top one is the planted SSH takeover, in order: 283 failed sign-ins (Log-Lens), the account `backup` signing in from the same address, a new SSH key for `backup` and a new cron job (File-Sentry), then a port scan from that server (Wire-Watch). The planted password spray is third, labelled "check: one strong signal" because it was seen on one layer only.
-
-**Hard cases** ([reports/hard-cases.md](reports/hard-cases.md)): **5/10 right.** It gets wrong:
-
-- the same laptop named by its address in one tool and its name in another, with no asset list;
-- a slow attack with three days between steps;
-- two different attackers on the same web server on the same day (joined into one);
-- one person written as `Jun.Patel@acme.example` and `ACME\jpatel` (kept apart);
-- two different people both called `lee` (joined into one).
-
-Damage test: 600 runs on damaged and shuffled inputs, 0 crashes. Tests: 13 pass.
+**On the older tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 273 alerts from 14 tools became 43 incidents, none labelled "likely attack", which is right because the samples come from unrelated made-up networks.
 
 ## Coverage
 
-The full map is in [reports/coverage.md](reports/coverage.md). In short:
-
-- Every ATT&CK stage has at least one tool that detects it. Lateral Movement, the last gap, is now watched by Hop-Watch (PsExec, WMI, remoting, DCOM, remote tasks, admin-share copies, new paths between machines), and Harden-Check finds the weak settings it relies on.
-- **Stops attacks while they happen:** Front-Gate (web attacks, refused before they reach the site), Login-Shield (password guessing, blocked at the firewall) and Reflex (any tool's high alert, turned into a block or a locked account). Before these three, every tool read saved files after the fact.
-- **Not covered by any tool:** recovery (nothing checks that backups exist, are offline and can be restored), cloud accounts and their settings, phones and tablets, and people (training, phishing drills, reporting).
-- Each tool's own limits, from its README, are listed beside it in the map.
+[reports/threats.md](reports/threats.md) goes through 17 kinds of incident: **13 have at least one tool and 4 have none** (phone and message scams, phones, physical theft, leaked data being sold). "Has a tool" does not mean stopped. Most are detected or made less likely, and a supplier breach or a well-funded attacker can still get through. The ATT&CK map is in [reports/coverage.md](reports/coverage.md).
 
 ## Limits
 
-- **It joins on names, not on understanding.** Two events are linked only by a shared value. An attacker who changes address, machine and account between steps is split into several incidents.
-- **It needs an asset list to do well.** Without one, a laptop's name and its address look like two machines, and chains joined whole fall from 329 to 142 of 350.
-- **The practice weeks are simulated.** The noise and the attacks come from the same simulator that the joining was tuned on (with different seeds). Real networks are messier, so the held-out score is an upper bound.
-- **The score is a rule of thumb, not a probability.** The weights were set by hand on the building weeks.
-- **It only reads what the tools wrote.** If no tool saw a step, the hub cannot add it.
+- **Not impenetrable.** It gives more than one chance to notice an attacker, and nothing more than that.
+- **It needs an asset list** to join names to addresses.
+- **The practice data is simulated.** Nothing here has been tested against a real attacker or a real network.
+- **The eBPF script in proc-sentry compiles but has never been run.**
+- **The dashboard is for one machine.** It listens on 127.0.0.1 and re-joins the latest 5,000 alerts when something changes.
+- **Scores are rules of thumb**, not probabilities.
 
 ## Safety
 
-Defence-Hub reads report files and writes reports. It runs no tool, connects to nothing and changes nothing. All samples are made-up practice data or the tools' own outputs on their practice data; every address is from the ranges kept for documentation or private networks. It is for looking at systems you own or are allowed to monitor.
+The hub reads reports and serves the dashboard on your own machine. Proc-Sentry reads process details, Backup-Check restores into memory only, and the drills stay in a temporary folder and on 127.0.0.1. Nothing kills programs or deletes your files. All samples are made-up practice data. Use it only on systems you own or are allowed to monitor.

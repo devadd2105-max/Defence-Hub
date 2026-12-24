@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+alerts/
+keys.json
+*.db
+ship-state.json

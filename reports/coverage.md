@@ -5,32 +5,34 @@
 | network | Wire-Watch, Packet-Trail, Firewall-Lint |  |
 | dns | Domain-Sift |  |
 | email | Mail-Trace |  |
-| endpoint | Safe-Triage, File-Sentry |  |
+| endpoint | Safe-Triage, File-Sentry, Proc-Sentry |  |
 | host-config | Harden-Check |  |
-| identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield |  |
-| web | Web-Guard, Front-Gate |  |
-| code | Secret-Sweep |  |
+| identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield, Vendor-Watch |  |
+| web | Web-Guard, Front-Gate, Flood-Watch |  |
+| code | Secret-Sweep, Data-Sweep |  |
 | dependencies | Dep-Audit |  |
+| cloud | Cloud-Lint |  |
+| recovery | Backup-Check |  |
 | intel | ATTACK-Assistant |  |
-| response | Reflex |  |
+| response | Reflex, Live-Watch |  |
 
 | ATT&CK stage | Tools that detect it | Tools that find weaknesses it uses |
 |---|---|---|
 | Reconnaissance | Front-Gate, Log-Lens | - |
 | Resource Development | Mail-Trace | - |
-| Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace | Dep-Audit, Harden-Check |
-| Execution | File-Sentry, Front-Gate, Hop-Watch | Harden-Check |
-| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield | Harden-Check |
-| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Safe-Triage | Harden-Check |
-| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Safe-Triage | Harden-Check |
-| Defense Impairment | File-Sentry | Harden-Check, Web-Guard |
+| Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace | Cloud-Lint, Dep-Audit, Harden-Check, Vendor-Watch |
+| Execution | File-Sentry, Front-Gate, Hop-Watch, Proc-Sentry | Harden-Check |
+| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Proc-Sentry | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Proc-Sentry, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Defense Impairment | File-Sentry, Proc-Sentry | Harden-Check, Web-Guard |
 | Credential Access | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
 | Discovery | Front-Gate, Packet-Trail, Wire-Watch | Harden-Check |
 | Lateral Movement | Hop-Watch | Harden-Check |
-| Collection | Packet-Trail | Harden-Check, Web-Guard |
-| Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Wire-Watch | Harden-Check |
+| Collection | Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Web-Guard |
+| Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Proc-Sentry, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
-| Impact | File-Sentry | Harden-Check |
+| Impact | Backup-Check, File-Sentry, Flood-Watch | Harden-Check |
 
 Stops attacks while they happen:
 
@@ -40,10 +42,10 @@ Stops attacks while they happen:
 
 Not covered by any tool:
 
-- **recovery**: Nothing checks that backups exist, are kept offline or can be restored. Ransomware is detected (File-Sentry) but not recovered from.
-- **cloud**: Cloud accounts and their settings (storage buckets, security groups, IAM roles) are not read.
+- **recovery**: Backup-Check tests that a backup restores. Nothing rebuilds a machine or recovers files without a good backup.
+- **cloud**: Cloud-Lint reads AWS exports when you run it. There is no live cloud monitoring.
 - **mobile**: Phones and tablets are not covered.
-- **people**: Training, phishing drills and reporting habits are outside what software can check.
+- **people**: Calls, messages, training and reporting habits are outside what software here can check.
 
 | Tool | Layer | Reads | Best result | Says it cannot |
 |---|---|---|---|---|
@@ -65,3 +67,10 @@ Not covered by any tool:
 | [Front-Gate](https://github.com/devadd2105-max/Front-Gate) | web | live web requests, as a reverse proxy | 0 of 36,000 normal shop requests blocked (held-out, signatures) | It is a signature and anomaly filter, not proof that a site is safe; The everyday-text set was written by me, not collected from real users; The learned profile is only as good as the traffic it learned from |
 | [Login-Shield](https://github.com/devadd2105-max/Login-Shield) | identity | sign-in logs as they are written | 13/13 live checks with a real firewall (in a throwaway network namespace) | Attacks spread thinly over many addresses cannot be stopped by blocking addresses; Distributed guessing and credential stuffing are only partly refused; Blocking happens after the log line is written |
 | [Reflex](https://github.com/devadd2105-max/Reflex) | response | other tools' alerts, as they arrive | 300/311 attacks stopped before the damage (100 held-out practice weeks) | It is only as fast and as right as the alerts; Practice weeks are made by the same person who wrote the playbook; Cutting a machine off is checked only as loading |
+| [Proc-Sentry](https://github.com/devadd2105-max/Defence-Hub) | endpoint | programs starting and connecting on Linux |  | A program that exits within a few milliseconds can be gone before its details are read; Code run inside an already trusted program (`python3 -c ...`, injected code) is not seen; The rules read command lines, so renaming and splitting commands gets past some of them |
+| [Backup-Check](https://github.com/devadd2105-max/Defence-Hub) | recovery | backup archives against the originals |  | It reads `.tar`, `.tar.gz`, `.tar.xz`, `.tar.bz2` and `.zip`, not disk images or cloud backup services; It compares a sample, so a few bad files can be missed; It cannot tell whether a copy is kept offline |
+| [Cloud-Lint](https://github.com/devadd2105-max/Defence-Hub) | cloud | AWS settings exports |  | AWS only; It sees one export at a time, so it does not work out what a combination of policies allows |
+| [Vendor-Watch](https://github.com/devadd2105-max/Defence-Hub) | identity | supplier and account registers |  | It is only as true as the registers; It cannot stop a supplier being breached |
+| [Data-Sweep](https://github.com/devadd2105-max/Defence-Hub) | code | personal data in text files |  | Text files under 5 MB only: not inside PDFs, Office files, images, archives or databases; Names, addresses, emails and phone numbers are not looked for; Some random numbers will pass the check digit |
+| [Flood-Watch](https://github.com/devadd2105-max/Defence-Hub) | web | web server access logs |  | It reports after reading the log; A flood large enough to fill your connection has to be absorbed by your provider, not by your server |
+| [Live-Watch](https://github.com/devadd2105-max/Defence-Hub) | response | alerts as they arrive |  | One process and one SQLite file; It re-joins the latest 5,000 alerts each time something new arrives; A stolen agent key lets an attacker send false alerts until you replace the key |

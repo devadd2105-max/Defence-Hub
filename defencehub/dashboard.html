@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Defence-Hub</title>
+<style>
+:root{--bg:#07120f;--panel:#0f1f1a;--line:#24483b;--ink:#e3f2ea;--dim:#8fb3a3;--go:#5ee6a0;--high:#ff6b6b;--medium:#ffc24b;--low:#6ab7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}h1,h2{font-family:ui-monospace,Menlo,Consolas,monospace}h1{font-size:1.3rem;margin:0;color:var(--go)}h2{font-size:1rem;margin:24px 0 8px}
+header,main{max-width:1150px;margin:0 auto;padding:16px}header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+input,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 12px}button{cursor:pointer}button[aria-selected=true]{background:var(--go);color:#000}:focus-visible{outline:3px solid var(--low)}
+nav{display:flex;flex-wrap:wrap;gap:8px}#sum{display:flex;flex-wrap:wrap;gap:32px;border-block:1px solid var(--line);padding:12px 0;margin-top:12px}#sum b{display:block;font:700 1.8rem ui-monospace,monospace}
+.split{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px}@media(max-width:800px){.split{display:block}}
+#list button{display:block;width:100%;text-align:left;margin-bottom:8px;border-left-width:6px}#list .high{border-left-color:var(--high)}#list .medium{border-left-color:var(--medium)}#list .low{border-left-color:var(--low)}#list [aria-current=true]{background:#1b3b30}
+svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:6px 12px 6px 0;border-bottom:1px solid var(--line)}
+.sev-high{color:var(--high)}.sev-medium{color:var(--medium)}.sev-low{color:var(--low)}.none{color:var(--high)}.dim{color:var(--dim)}
+</style></head><body>
+<header><h1>Defence-Hub</h1><nav role="tablist"></nav><span><input id="t" type="password" placeholder="viewer token" aria-label="viewer token"> <span id="s" class="dim" role="status"></span></span></header>
+<main><div id="sum"></div><div id="view"></div></main>
+<script>
+const DEMO=null;
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',TABS=['Incidents','Weaknesses','Tools','What is covered'];
+let data=null,tab=0,pick=null,seen='';
+function el(tag,attrs,kids,ns){const e=ns?document.createElementNS(NS,tag):document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);for(const c of [].concat(kids??[]))e.append(c.nodeType?c:String(c));return e}
+const table=(head,rows)=>el('div',{class:'scroll'},el('table',{},[el('tr',{},head.map(h=>el('th',{},h))),...rows.map(r=>el('tr',{},r.map(c=>c&&c.nodeName==='TD'?c:el('td',{},c))))]));
+const when=t=>(t||'').replace('T',' ').slice(0,16);
+function graph(i){const n=i.alerts.length,w=Math.max(640,n*90),pos={};const svg=el('svg',{viewBox:`0 0 ${w} 240`,role:'img','aria-label':'How the alerts in this incident are linked'},[],1);
+ i.alerts.forEach((a,k)=>pos[a._ids[0]]=[50+(n>1?k*(w-100)/(n-1):w/2-50),k%2?170:65]);
+ for(const l of i.links){const p=pos[l.from],q=pos[l.to];if(p&&q)svg.append(el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#3d7a63','stroke-width':2},el('title',{},l.why.join(', '),1),1))}
+ i.alerts.forEach((a,k)=>{const [x,y]=pos[a._ids[0]];svg.append(el('circle',{cx:x,cy:y,r:16,fill:`var(--${a.severity})`},el('title',{},a.title,1),1),el('text',{x,y:y+5,'text-anchor':'middle',fill:'#000'},k+1,1),el('text',{x,y:y+36,'text-anchor':'middle',fill:'var(--ink)','font-size':12},a.tool,1))});return svg}
+function incidents(){const i=data.incidents.find(x=>x.id===pick)||data.incidents[0];if(!i)return el('p',{},'No incidents yet. Point a tool at the watched folder, for example: --out alerts/endpoint.jsonl');
+ const list=el('div',{id:'list'},data.incidents.map(x=>{const b=el('button',{class:x.severity,'aria-current':x===i},`${x.id}: ${x.label} (${x.alerts.length})`);b.onclick=()=>{pick=x.id;draw()};return b}));
+ return el('div',{class:'split'},[list,el('div',{},[el('h2',{},`${i.id}, ${when(i.start)} to ${when(i.end)}`),el('p',{class:'dim'},'Stages: '+(i.tactics.join(', ')||'none named')),graph(i),
+  table(['#','Time','Tool','What happened','Where','Next step'],i.alerts.map((a,k)=>[k+1,when(a.time),a.tool,el('td',{class:'sev-'+a.severity},a.title),a.host||a.user||a.ip,a.next_step||'-']))])])}
+function weaknesses(){const all=[...(data.posture||[]),...data.incidents.flatMap(i=>i.weaknesses)];return all.length?table(['Severity','Tool','Weakness','Item','Next step'],all.map(a=>[el('td',{class:'sev-'+a.severity},a.severity),a.tool,a.title,a.host||a.entity,a.next_step||'-'])):el('p',{},'No weaknesses reported yet.')}
+const tools=()=>table(['Tool','Layer','Alerts here','Latest'],data.tools.map(t=>[t.tool,t.layer,t.alerts,when(t.last)||el('td',{class:'dim'},'nothing received')]));
+const covered=()=>el('div',{},[el('p',{},'No set of tools makes a system impenetrable. This shows how far this one goes.'),table(['Kind of incident','Can it','Tools','Also do this','What gets through'],data.threats.map(t=>[t.name,el('td',{class:t.levels[0]==='none'?'none':''},t.levels.join(', ')),t.tools.join(', ')||'-',t.do,t.gap]))]);
+function draw(){if(!data)return;const nums=[[data.incidents.filter(i=>i.severity==='high').length,'high-severity incidents'],[data.incidents.length,'incidents'],[data.alerts,'alerts'],[(data.posture||[]).length,'weaknesses not tied to an incident'],[data.threats.filter(t=>t.levels[0]==='none').length,'incident kinds with no tool']];
+ $('sum').replaceChildren(...nums.map(([n,l])=>el('div',{},[el('b',{},n),l])));$('view').replaceChildren(el('h2',{},TABS[tab]),[incidents,weaknesses,tools,covered][tab]())}
+document.querySelector('nav').append(...TABS.map((name,k)=>{const b=el('button',{role:'tab','aria-selected':k===0},name);b.onclick=()=>{tab=k;document.querySelectorAll('nav button').forEach((x,j)=>x.setAttribute('aria-selected',j===k));draw()};return b}));
+async function poll(){const t=$('t').value;if(!t)$('s').textContent='Enter the viewer token.';else try{const r=await fetch('/api/overview',{headers:{Authorization:'Bearer '+t}});if(!r.ok)$('s').textContent='Token refused.';else{data=await r.json();$('s').textContent='Live';if(data.version+':'+data.alerts!==seen){seen=data.version+':'+data.alerts;draw()}}}catch(e){$('s').textContent='Server not reachable.'}setTimeout(poll,2500)}
+if(DEMO){data=DEMO;$('t').hidden=true;$('s').textContent='Demo with made-up data';draw()}else{if(location.hash){$('t').value=location.hash.slice(1);history.replaceState(null,'',location.pathname)}poll()}
+</script></body></html>

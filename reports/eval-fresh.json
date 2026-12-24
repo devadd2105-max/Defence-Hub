@@ -1,0 +1,11 @@
+{
+ "weeks": 100,
+ "alerts": 6447,
+ "chains": 345,
+ "chains_joined_whole": "328/345",
+ "chains_ranked_on_top": "333/345",
+ "pair_precision": 0.739,
+ "pair_recall": 0.987,
+ "false_alarm_incidents_labelled_likely_attack": 6,
+ "incidents": 4462
+}

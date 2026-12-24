@@ -1,6 +1,6 @@
 # Defence-Hub report
 
-55 alerts from 11 tools (47 events after folding repeats) became **36 incidents**; 1 looks like an attack across several layers.
+55 alerts from 11 tools (47 events after folding repeats) became **41 incidents**; 1 looks like an attack across several layers.
 
 Left out of the joining because many machines share them: `addr:10.0.0.3`, `addr:10.0.0.53`, `dom:d3k9x0m2.cloudfront.net`
 
@@ -16,18 +16,7 @@ Left out of the joining because many machines share them: `addr:10.0.0.3`, `addr
 | 2026-11-09 19:28:08Z | endpoint | file-sentry | T1053.003 Execution | Cron: new file etc/cron.d/sysupdate | srv-24 |
 | 2026-11-10 01:11:19Z | network | wire-watch | T1046 Discovery | Network Service Discovery (Discovery) | 10.10.0.34 |
 
-## INC-002: low: weak signals only (medium, score 39)
-
-2026-11-10 08:33:05Z to 2026-11-11 06:44:39Z. Layers: dns, network, web. Stages: Reconnaissance → Command And Control.
-
-| Time | Layer | Tool | ATT&CK | What | Who |
-|---|---|---|---|---|---|
-| 2026-11-10 08:33:05Z | network | wire-watch | T1071.001 Command And Control | Application Layer Protocol: Web Protocols (Command and Control) | 10.10.0.32 -> 10.0.0.3 |
-| 2026-11-10 14:57:47Z | dns | domain-sift | T1568.002 Command And Control | 10.10.0.32 looked up 11 machine-made-looking names | 10.10.0.32 -> 10.0.0.53 |
-| 2026-11-11 05:39:48Z | web | log-lens | T1595.002 Reconnaissance | 232 requests, mostly for missing pages | lt-22 -> 203.0.113.22 |
-| 2026-11-11 06:44:39Z | web | log-lens | T1595.002 Reconnaissance | 232 requests, mostly for missing pages | lt-22 -> 198.51.100.142 |
-
-## INC-003: check: one strong signal (high, score 37)
+## INC-002: check: one strong signal (high, score 37)
 
 2026-11-11 20:36:23Z to 2026-11-12 02:58:42Z. Layers: identity. Stages: Initial Access → Credential Access.
 
@@ -37,16 +26,7 @@ Left out of the joining because many machines share them: `addr:10.0.0.3`, `addr
 | 2026-11-11 22:02:38Z | identity | access-audit | T1078 Initial Access | priya signed in from 192.0.2.211 during a spray | user priya -> 192.0.2.211 |
 | 2026-11-12 02:58:42Z | identity | access-audit | T1621 Credential Access | priya approved an MFA prompt after 9 refusals | user priya -> 192.0.2.176 |
 
-## INC-004: low: weak signals only (medium, score 32)
-
-2026-11-08 13:02:15Z to 2026-11-08 13:28:15Z. Layers: identity, web. Stages: Reconnaissance → Initial Access.
-
-| Time | Layer | Tool | ATT&CK | What | Who |
-|---|---|---|---|---|---|
-| 2026-11-08 13:02:15Z | web | log-lens | T1595.002 Reconnaissance | 232 requests, mostly for missing pages | pc-12 -> 203.0.113.54 |
-| 2026-11-08 13:28:15Z | identity | access-audit | T1078 Initial Access | xin signed in from two countries in 3 hours | user xin -> 192.0.2.53 |
-
-## INC-005: check: one strong signal (high, score 31)
+## INC-003: check: one strong signal (high, score 31)
 
 2026-11-13 08:35:14Z to 2026-11-13 08:35:14Z. Layers: identity. Stages: Initial Access.
 
@@ -54,7 +34,7 @@ Left out of the joining because many machines share them: `addr:10.0.0.3`, `addr
 |---|---|---|---|---|---|
 | 2026-11-13 08:35:14Z | identity | access-audit | T1078 Initial Access | kofi signed in from two countries in 3 hours | user kofi -> 192.0.2.164 |
 
-## INC-006: check: one strong signal (high, score 31)
+## INC-004: check: one strong signal (high, score 31)
 
 2026-11-13 21:44:25Z to 2026-11-13 21:44:25Z. Layers: identity. Stages: Initial Access.
 
@@ -66,20 +46,7 @@ Weaknesses on the same machines that may have helped:
 
 - web-guard: No Content-Security-Policy (lt-00)
 
-## INC-007: low: weak signals only (medium, score 22)
-
-2026-11-08 10:28:34Z to 2026-11-09 01:13:06Z. Layers: identity. Stages: Credential Access.
-
-| Time | Layer | Tool | ATT&CK | What | Who |
-|---|---|---|---|---|---|
-| 2026-11-08 10:28:34Z | identity | log-lens | T1110.001 Credential Access | 38 failed sign-ins | lt-34 -> 198.51.100.196 |
-| 2026-11-09 01:13:06Z | identity | log-lens | T1110.001 Credential Access | 53 failed sign-ins | lt-34 -> 203.0.113.215 |
-
-Weaknesses on the same machines that may have helped:
-
-- secret-sweep: AWS key in deploy/config.yml (lt-34)
-
-## INC-008: low: weak signals only (medium, score 21)
+## INC-005: low: weak signals only (medium, score 21)
 
 2026-11-07 11:48:46Z to 2026-11-07 11:48:46Z. Layers: network. Stages: Exfiltration.
 
@@ -87,7 +54,7 @@ Weaknesses on the same machines that may have helped:
 |---|---|---|---|---|---|
 | 2026-11-07 11:48:46Z | network | packet-trail | T1048 Exfiltration | 10.20.0.23 sent 40 MB to a cloud backup service | 10.20.0.23 -> 10.0.0.3 |
 
-## INC-009: low: weak signals only (medium, score 21)
+## INC-006: low: weak signals only (medium, score 21)
 
 2026-11-07 17:11:59Z to 2026-11-07 17:11:59Z. Layers: endpoint. Stages: Persistence.
 
@@ -95,7 +62,7 @@ Weaknesses on the same machines that may have helped:
 |---|---|---|---|---|---|
 | 2026-11-07 17:11:59Z | endpoint | file-sentry | T1543.002 Persistence | Systemd: changed file etc/systemd/system/snapd.service | web-36 |
 
-## INC-010: low: weak signals only (medium, score 21)
+## INC-007: low: weak signals only (medium, score 21)
 
 2026-11-08 00:12:42Z to 2026-11-08 00:12:42Z. Layers: email. Stages: Initial Access.
 
@@ -103,7 +70,7 @@ Weaknesses on the same machines that may have helped:
 |---|---|---|---|---|---|
 | 2026-11-08 00:12:42Z | email | mail-trace | T1566 Initial Access | Suspicious email: newsletter whose link text lies | user nora@acme.example -> 203.0.113.214 |
 
-## INC-011: low: weak signals only (medium, score 21)
+## INC-008: low: weak signals only (medium, score 21)
 
 2026-11-08 00:57:23Z to 2026-11-08 00:57:23Z. Layers: identity. Stages: Credential Access.
 
@@ -111,7 +78,7 @@ Weaknesses on the same machines that may have helped:
 |---|---|---|---|---|---|
 | 2026-11-08 00:57:23Z | identity | log-lens | T1110.001 Credential Access | 66 failed sign-ins | web-30 -> 198.51.100.31 |
 
-## INC-012: low: weak signals only (medium, score 21)
+## INC-009: low: weak signals only (medium, score 21)
 
 2026-11-08 01:21:16Z to 2026-11-08 01:21:16Z. Layers: endpoint. Stages: Persistence.
 
@@ -123,7 +90,7 @@ Weaknesses on the same machines that may have helped:
 
 - dep-audit: django 3.2.0 has 31 known flaws (lt-11)
 
-## INC-013: low: weak signals only (medium, score 21)
+## INC-010: low: weak signals only (medium, score 21)
 
 2026-11-08 01:23:35Z to 2026-11-08 01:23:35Z. Layers: endpoint. Stages: Persistence.
 
@@ -131,7 +98,7 @@ Weaknesses on the same machines that may have helped:
 |---|---|---|---|---|---|
 | 2026-11-08 01:23:35Z | endpoint | file-sentry | T1543.002 Persistence | Systemd: changed file etc/systemd/system/snapd.service | srv-29 |
 
-## INC-014: low: weak signals only (medium, score 21)
+## INC-011: low: weak signals only (medium, score 21)
 
 2026-11-08 03:16:00Z to 2026-11-08 03:16:00Z. Layers: dns. Stages: Command And Control.
 
@@ -139,13 +106,41 @@ Weaknesses on the same machines that may have helped:
 |---|---|---|---|---|---|
 | 2026-11-08 03:16:00Z | dns | domain-sift | T1568.002 Command And Control | 10.20.0.31 looked up 11 machine-made-looking names | 10.20.0.31 -> 10.0.0.53 |
 
-## INC-015: low: weak signals only (medium, score 21)
+## INC-012: low: weak signals only (medium, score 21)
 
 2026-11-08 04:33:38Z to 2026-11-08 04:33:38Z. Layers: dns. Stages: Command And Control.
 
 | Time | Layer | Tool | ATT&CK | What | Who |
 |---|---|---|---|---|---|
 | 2026-11-08 04:33:38Z | dns | domain-sift | T1568.002 Command And Control | 10.20.0.18 looked up 11 machine-made-looking names | 10.20.0.18 -> 10.0.0.53 |
+
+## INC-013: low: weak signals only (medium, score 21)
+
+2026-11-08 10:28:34Z to 2026-11-08 10:28:34Z. Layers: identity. Stages: Credential Access.
+
+| Time | Layer | Tool | ATT&CK | What | Who |
+|---|---|---|---|---|---|
+| 2026-11-08 10:28:34Z | identity | log-lens | T1110.001 Credential Access | 38 failed sign-ins | lt-34 -> 198.51.100.196 |
+
+Weaknesses on the same machines that may have helped:
+
+- secret-sweep: AWS key in deploy/config.yml (lt-34)
+
+## INC-014: low: weak signals only (medium, score 21)
+
+2026-11-08 13:28:15Z to 2026-11-08 13:28:15Z. Layers: identity. Stages: Initial Access.
+
+| Time | Layer | Tool | ATT&CK | What | Who |
+|---|---|---|---|---|---|
+| 2026-11-08 13:28:15Z | identity | access-audit | T1078 Initial Access | xin signed in from two countries in 3 hours | user xin -> 192.0.2.53 |
+
+## INC-015: low: weak signals only (medium, score 21)
+
+2026-11-08 14:58:07Z to 2026-11-08 14:58:07Z. Layers: dns. Stages: Command And Control.
+
+| Time | Layer | Tool | ATT&CK | What | Who |
+|---|---|---|---|---|---|
+| 2026-11-08 14:58:07Z | dns | domain-sift | T1568.002 Command And Control | 10.30.0.24 looked up 11 machine-made-looking names | 10.30.0.24 -> 10.0.0.53 |
 
 ## Fix list
 
@@ -161,32 +156,34 @@ Weaknesses on the same machines that may have helped:
 | network | Wire-Watch, Packet-Trail, Firewall-Lint | 7 |
 | dns | Domain-Sift | 8 |
 | email | Mail-Trace | 2 |
-| endpoint | Safe-Triage, File-Sentry | 10 |
+| endpoint | Safe-Triage, File-Sentry, Proc-Sentry | 10 |
 | host-config | Harden-Check | 2 |
-| identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield | 13 |
-| web | Web-Guard, Front-Gate | 9 |
-| code | Secret-Sweep | 3 |
+| identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield, Vendor-Watch | 13 |
+| web | Web-Guard, Front-Gate, Flood-Watch | 9 |
+| code | Secret-Sweep, Data-Sweep | 3 |
 | dependencies | Dep-Audit | 1 |
+| cloud | Cloud-Lint | 0 |
+| recovery | Backup-Check | 0 |
 | intel | ATTACK-Assistant | 0 |
-| response | Reflex | 0 |
+| response | Reflex, Live-Watch | 0 |
 
 | ATT&CK stage | Tools that detect it | Tools that find weaknesses it uses |
 |---|---|---|
 | Reconnaissance | Front-Gate, Log-Lens | - |
 | Resource Development | Mail-Trace | - |
-| Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace | Dep-Audit, Harden-Check |
-| Execution | File-Sentry, Front-Gate, Hop-Watch | Harden-Check |
-| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield | Harden-Check |
-| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Safe-Triage | Harden-Check |
-| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Safe-Triage | Harden-Check |
-| Defense Impairment | File-Sentry | Harden-Check, Web-Guard |
+| Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace | Cloud-Lint, Dep-Audit, Harden-Check, Vendor-Watch |
+| Execution | File-Sentry, Front-Gate, Hop-Watch, Proc-Sentry | Harden-Check |
+| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Proc-Sentry | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Proc-Sentry, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Defense Impairment | File-Sentry, Proc-Sentry | Harden-Check, Web-Guard |
 | Credential Access | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
 | Discovery | Front-Gate, Packet-Trail, Wire-Watch | Harden-Check |
 | Lateral Movement | Hop-Watch | Harden-Check |
-| Collection | Packet-Trail | Harden-Check, Web-Guard |
-| Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Wire-Watch | Harden-Check |
+| Collection | Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Web-Guard |
+| Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Proc-Sentry, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
-| Impact | File-Sentry | Harden-Check |
+| Impact | Backup-Check, File-Sentry, Flood-Watch | Harden-Check |
 
 Stops attacks while they happen:
 
@@ -196,10 +193,10 @@ Stops attacks while they happen:
 
 Not covered by any tool:
 
-- **recovery**: Nothing checks that backups exist, are kept offline or can be restored. Ransomware is detected (File-Sentry) but not recovered from.
-- **cloud**: Cloud accounts and their settings (storage buckets, security groups, IAM roles) are not read.
+- **recovery**: Backup-Check tests that a backup restores. Nothing rebuilds a machine or recovers files without a good backup.
+- **cloud**: Cloud-Lint reads AWS exports when you run it. There is no live cloud monitoring.
 - **mobile**: Phones and tablets are not covered.
-- **people**: Training, phishing drills and reporting habits are outside what software can check.
+- **people**: Calls, messages, training and reporting habits are outside what software here can check.
 
 | Tool | Layer | Reads | Best result | Says it cannot |
 |---|---|---|---|---|
@@ -221,3 +218,10 @@ Not covered by any tool:
 | [Front-Gate](https://github.com/devadd2105-max/Front-Gate) | web | live web requests, as a reverse proxy | 0 of 36,000 normal shop requests blocked (held-out, signatures) | It is a signature and anomaly filter, not proof that a site is safe; The everyday-text set was written by me, not collected from real users; The learned profile is only as good as the traffic it learned from |
 | [Login-Shield](https://github.com/devadd2105-max/Login-Shield) | identity | sign-in logs as they are written | 13/13 live checks with a real firewall (in a throwaway network namespace) | Attacks spread thinly over many addresses cannot be stopped by blocking addresses; Distributed guessing and credential stuffing are only partly refused; Blocking happens after the log line is written |
 | [Reflex](https://github.com/devadd2105-max/Reflex) | response | other tools' alerts, as they arrive | 300/311 attacks stopped before the damage (100 held-out practice weeks) | It is only as fast and as right as the alerts; Practice weeks are made by the same person who wrote the playbook; Cutting a machine off is checked only as loading |
+| [Proc-Sentry](https://github.com/devadd2105-max/Defence-Hub) | endpoint | programs starting and connecting on Linux |  | A program that exits within a few milliseconds can be gone before its details are read; Code run inside an already trusted program (`python3 -c ...`, injected code) is not seen; The rules read command lines, so renaming and splitting commands gets past some of them |
+| [Backup-Check](https://github.com/devadd2105-max/Defence-Hub) | recovery | backup archives against the originals |  | It reads `.tar`, `.tar.gz`, `.tar.xz`, `.tar.bz2` and `.zip`, not disk images or cloud backup services; It compares a sample, so a few bad files can be missed; It cannot tell whether a copy is kept offline |
+| [Cloud-Lint](https://github.com/devadd2105-max/Defence-Hub) | cloud | AWS settings exports |  | AWS only; It sees one export at a time, so it does not work out what a combination of policies allows |
+| [Vendor-Watch](https://github.com/devadd2105-max/Defence-Hub) | identity | supplier and account registers |  | It is only as true as the registers; It cannot stop a supplier being breached |
+| [Data-Sweep](https://github.com/devadd2105-max/Defence-Hub) | code | personal data in text files |  | Text files under 5 MB only: not inside PDFs, Office files, images, archives or databases; Names, addresses, emails and phone numbers are not looked for; Some random numbers will pass the check digit |
+| [Flood-Watch](https://github.com/devadd2105-max/Defence-Hub) | web | web server access logs |  | It reports after reading the log; A flood large enough to fill your connection has to be absorbed by your provider, not by your server |
+| [Live-Watch](https://github.com/devadd2105-max/Defence-Hub) | response | alerts as they arrive |  | One process and one SQLite file; It re-joins the latest 5,000 alerts each time something new arrives; A stolen agent key lets an attacker send false alerts until you replace the key |

@@ -498,6 +498,129 @@
     "Protected means never"
    ],
    "techniques": []
+  },
+  {
+   "tool": "Proc-Sentry",
+   "layer": "endpoint",
+   "sees": "programs starting and connecting on Linux",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/proc-sentry",
+   "results": [],
+   "limits": [
+    "A program that exits within a few milliseconds can be gone before its details are read",
+    "Code run inside an already trusted program (`python3 -c ...`, injected code) is not seen",
+    "The rules read command lines, so renaming and splitting commands gets past some of them",
+    "It reports",
+    "An attacker with root can switch it off"
+   ],
+   "techniques": [
+    "T1059.004",
+    "T1070.003",
+    "T1071.001",
+    "T1105",
+    "T1204.002",
+    "T1505.003",
+    "T1571",
+    "T1620",
+    "T1685.006"
+   ]
+  },
+  {
+   "tool": "Backup-Check",
+   "layer": "recovery",
+   "sees": "backup archives against the originals",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/backup-check",
+   "results": [],
+   "limits": [
+    "It reads `.tar`, `.tar.gz`, `.tar.xz`, `.tar.bz2` and `.zip`, not disk images or cloud backup services",
+    "It compares a sample, so a few bad files can be missed",
+    "It cannot tell whether a copy is kept offline"
+   ],
+   "techniques": [
+    "T1486",
+    "T1490"
+   ]
+  },
+  {
+   "tool": "Cloud-Lint",
+   "layer": "cloud",
+   "sees": "AWS settings exports",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/cloud-lint",
+   "results": [],
+   "limits": [
+    "AWS only",
+    "It sees one export at a time, so it does not work out what a combination of policies allows"
+   ],
+   "techniques": [
+    "T1078.004",
+    "T1133",
+    "T1530"
+   ]
+  },
+  {
+   "tool": "Vendor-Watch",
+   "layer": "identity",
+   "sees": "supplier and account registers",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/vendor-watch",
+   "results": [],
+   "limits": [
+    "It is only as true as the registers",
+    "It cannot stop a supplier being breached"
+   ],
+   "techniques": [
+    "T1078",
+    "T1199"
+   ]
+  },
+  {
+   "tool": "Data-Sweep",
+   "layer": "code",
+   "sees": "personal data in text files",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/data-sweep",
+   "results": [],
+   "limits": [
+    "Text files under 5 MB only: not inside PDFs, Office files, images, archives or databases",
+    "Names, addresses, emails and phone numbers are not looked for",
+    "Some random numbers will pass the check digit"
+   ],
+   "techniques": [
+    "T1005"
+   ]
+  },
+  {
+   "tool": "Flood-Watch",
+   "layer": "web",
+   "sees": "web server access logs",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/flood-watch",
+   "results": [],
+   "limits": [
+    "It reports after reading the log",
+    "A flood large enough to fill your connection has to be absorbed by your provider, not by your server"
+   ],
+   "techniques": [
+    "T1498",
+    "T1499"
+   ]
+  },
+  {
+   "tool": "Live-Watch",
+   "layer": "response",
+   "sees": "alerts as they arrive",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/live-watch",
+   "results": [],
+   "limits": [
+    "One process and one SQLite file",
+    "It re-joins the latest 5,000 alerts each time something new arrives",
+    "A stolen agent key lets an attacker send false alerts until you replace the key",
+    "Shipping is over plain HTTP on the same machine"
+   ],
+   "techniques": []
   }
  ]
 }

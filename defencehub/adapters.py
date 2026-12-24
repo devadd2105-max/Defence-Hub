@@ -19,7 +19,7 @@ def make(*args, time="", **kw):
     return a
 
 SEVERITIES = ("high", "medium", "low")
-LAYERS = ("network", "dns", "email", "endpoint", "host-config", "identity", "code", "dependencies", "web", "intel", "recovery", "response")
+LAYERS = ("network", "dns", "email", "endpoint", "host-config", "identity", "code", "dependencies", "web", "intel", "recovery", "response", "cloud")
 TECH = re.compile(r"\bT1\d{3}(?:\.\d{3})?\b")
 
 

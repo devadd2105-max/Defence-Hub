@@ -12,16 +12,17 @@ import os
 import tempfile
 from collections import Counter, defaultdict
 
-from . import adapters, correlate, simulate
+from . import adapters, correlate, graph, simulate
 
 DEV = range(1, 11)
 HELD_OUT = range(101, 201)
+FRESH = range(2001, 2101)          # not looked at until the graph engine was finished
 
 
-def score_week(folder, truth, use_assets=True):
+def score_week(folder, truth, use_assets=True, engine=graph):
     alerts, _, _ = adapters.read_all([folder])
     assets = correlate.Assets(os.path.join(folder, "assets.csv") if use_assets else None)
-    r = correlate.run(alerts, assets=assets)
+    r = engine.run(alerts, assets=assets)
     lab = truth["alerts"]
     tp = fp = fn = 0
     where = {}
@@ -53,14 +54,14 @@ def score_week(folder, truth, use_assets=True):
             "incidents": len(r["incidents"]), "alerts": r["alerts"]}
 
 
-def run(seeds, use_assets=True):
+def run(seeds, use_assets=True, engine=graph):
     tot = Counter()
     kinds = Counter()
     kinds_whole = Counter()
     for s in seeds:
         with tempfile.TemporaryDirectory() as d:
             truth = simulate.make_week(d, s)
-            got = score_week(d, truth, use_assets)
+            got = score_week(d, truth, use_assets, engine)
             tot.update(got)
     p = tot["tp"] / max(1, tot["tp"] + tot["fp"])
     rcl = tot["tp"] / max(1, tot["tp"] + tot["fn"])

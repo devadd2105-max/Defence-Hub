@@ -2,9 +2,9 @@
  "name": "Defence-Hub",
  "slug": "defence-hub",
  "repo": "devadd2105-max/Defence-Hub",
- "tagline": "Joins alerts from eighteen defensive tools into ranked incidents on an ATT&CK timeline, and maps what the set covers and what it misses",
+ "tagline": "The centre of twenty-five defensive tools: joins their alerts into incidents on an ATT&CK timeline, shows them on one dashboard and says what is not covered",
  "banner_tagline": "one picture from every layer",
- "summary": "Each of the eighteen tools watches one layer: network, DNS, email, endpoint, host settings, identity, web, code, dependencies and threat intel. Defence-Hub reads all their alerts, ties them together when they share a machine, address, account, domain or file hash, puts each incident's steps in ATT&CK order and ranks the incidents so an attack seen on several layers comes first. It also maps which tool covers which layer and stage, each tool's own limits, and the gaps no tool covers. Three of them (Front-Gate, Login-Shield and Reflex) also stop attacks while they happen. Defence in depth, not a claim of being impenetrable. Python 3.10+ with no other packages.",
+ "summary": "Defence-Hub takes alerts from eighteen tools in their own repositories and seven modules inside this one, joins them with a graph engine into ranked incidents, and shows them on a live dashboard. It also lists what the set does against each kind of incident, including the kinds with no tool. Defence in depth, not a claim of being impenetrable. Python 3.10+ with no other packages.",
  "chips": [
   "Defence in depth",
   "Alert correlation",

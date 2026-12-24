@@ -62,6 +62,8 @@ for name, pkg, layer, sees in TOOLS:
                   "page": f"https://devadd2105-max.github.io/{name}/",
                   "results": [f"{s['value']} {s['label']} ({s.get('note', '')})".replace(' ()', '') for s in site["stats"][:3]],
                   "limits": limits(readme), "techniques": sorted(i for i in ids if i in tech)})
+# the modules that live inside this repo are kept as they are
+tools += [t for t in json.load(open("data/tools.json"))["tools"] if t["repo"].endswith("/Defence-Hub")]
 json.dump({"tools": tools}, open("data/tools.json", "w"), indent=1)
 for t in tools:
     print(f"{t['tool']:17} {t['layer']:13} {len(t['techniques']):3} techniques, {len(t['limits'])} limits")
