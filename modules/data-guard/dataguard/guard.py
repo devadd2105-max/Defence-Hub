@@ -40,7 +40,7 @@ class Guard:
     def __init__(self, limits=None, clock=time.time):
         self.limit = dict(DEFAULTS, **(limits or {}))
         self.clock, self.lock = clock, threading.Lock()
-        self.sent = {}                      # client -> {record: time it was let out}
+        self.sent = {}                      # client -> {record: latest time it was let out to them}
         self.recent = {}                    # record -> latest time it was let out to anyone
         self.blocked, self.paused_until = {}, 0
         self.events, self.told, self.swept = [], {}, 0
@@ -98,9 +98,8 @@ class Guard:
                             people(found - everyone), people(everyone))
                 return False
             rows = self.sent.setdefault(client, {})
-            for r in found:
-                if r not in mine:
-                    rows[r] = self.recent[r] = now
+            for r in found:                 # a record sent again counts as sent now, not when it first left
+                rows[r] = self.recent[r] = now
             return True
 
     def let_out(self):

@@ -7,5 +7,7 @@
  "admins": "Current Device Policy Manager state:\n  Enabled Device Admins (User 0):\n    com.free.cleaner/.Admin:\n",
  "lock_disabled": "false",
  "encryption": "encrypted",
+ "lock_type": "PIN",
+ "model": "Sample Phone",
  "system": "package:com.android.settings\npackage:com.google.android.gms"
 }

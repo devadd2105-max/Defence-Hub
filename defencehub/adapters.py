@@ -6,10 +6,14 @@ only what the tool actually wrote. Nothing is guessed: a field the tool did not 
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .alerts import FIELDS, SCHEMA
 from .alerts import make as _make
+from .correlate import is_ip
+from .graph import internal_ip
+
+SGT = timezone(timedelta(hours=8))
 
 
 def make(*args, time="", **kw):
@@ -111,6 +115,14 @@ def domain_sift(d, where):
                    time=iso(a.get("first_seen") or a.get("first")) or "")
 
 
+def handed_over(route):
+    """The address that handed the mail to the receiving side: walking back from the last hop, the first
+    one that is not private. Lines further back can be made up by the sender."""
+    ips = [str(h.get("ip") or "") for h in reversed(route) if isinstance(h, dict)]
+    ips = [ip for ip in ips if is_ip(ip)]
+    return next((ip for ip in ips if not internal_ip(ip)), ips[0] if ips else "")
+
+
 def mail_trace(d, where):
     fs = d.get("findings") or []
     if str(d.get("verdict", "")).lower() in ("", "no strong signs") and not any(sev(f.get("severity"), "low") == "high" for f in fs):
@@ -121,7 +133,7 @@ def mail_trace(d, where):
     yield make("mail-trace", "email", sev(top[0].get("severity")) if top else "medium",
                f"Suspicious email: {d.get('subject', '')!s} from {d.get('from', '')!s}",
                first_tech(*(f.get("attack") for f in top)) or "T1566",
-               user=str(to[0] if isinstance(to, list) and to else to or ""), ip=str(route[-1].get("ip") or "") if route else "",
+               user=str(to[0] if isinstance(to, list) and to else to or ""), ip=handed_over(route),
                entity=str(d.get("from") or ""), evidence="; ".join(f"{f.get('check')}: {f.get('message')}" for f in top[:3]),
                next_step=str(d.get("next_step") or ""), time=iso(d.get("date")) or "")
 
@@ -134,12 +146,16 @@ def firewall_lint(d, where):
                    next_step=str(f.get("fix") or ""), time="")
 
 
+SIGNED_IN = re.compile(r"^(.+?) signed in after \d+ failures")
+
+
 def log_lens(items, where):
     for a in items:
         att = a.get("attack") or {}
+        named = SIGNED_IN.match(str(a.get("detail") or ""))       # Log-Lens names the account only in this sentence
         yield make("log-lens", "web" if str(a.get("technique", "")).startswith(("T1190", "T1595")) else "identity",
                    sev(a.get("severity")), str(a.get("detail") or att.get("name") or ""), first_tech(a.get("technique")),
-                   host=str(a.get("host") or ""), user=str(a.get("user") or ""), ip=str(a.get("src") or ""),
+                   host=str(a.get("host") or ""), user=str(a.get("user") or (named.group(1) if named else "")), ip=str(a.get("src") or ""),
                    entity=str(att.get("name") or ""), evidence=f"{a.get('count', '')} log lines", next_step=str(att.get("next_step") or ""),
                    time=iso(a.get("start")) or "")
 
@@ -150,27 +166,40 @@ def safe_triage(items, where):
         if v.startswith("looks ordinary") or not (a.get("findings") or a.get("matches")):
             continue
         techs = [m.get("technique") for m in a.get("matches") or []] + [f.get("technique") for f in a.get("findings") or []]
-        yield make("safe-triage", "endpoint", "high" if "likely" in v or int(a.get("score") or 0) >= 20 else "medium",
+        yield make("safe-triage", "endpoint", "high" if v.startswith("suspicious") else "medium",
                    f"Program {a.get('file')} looks suspicious ({v.split(':')[0]})", first_tech(*techs),
                    entity=str(a.get("file") or ""), evidence=f"sha256 {a.get('sha256', '')}; score {a.get('score', '')}; "
                    + "; ".join(str(m.get("rule")) for m in (a.get("matches") or [])[:4]),
                    next_step=v.split(":", 1)[1].strip() if ":" in v else "Examine it in a sandbox before trusting it.", time="")
 
 
-WIRE = re.compile(r"^\[(\d{1,2} \w{3}) (\d\d:\d\d)\] ([0-9a-fA-F:.]+): (T1\d{3}(?:\.\d{3})?) (.+?) \((.+?)\)\s+\(flagged by (.+)\)$")
+WIRE = re.compile(r"^\[(\d{1,2} \w{3}) (\d\d:\d\d)(?: ?(Z|UTC|SGT|[+-]\d\d:?\d\d))?\] ([0-9a-fA-F:.]+): (T1\d{3}(?:\.\d{3})?) (.+?) \((.+?)\)\s+\(flagged by (.+)\)$")
+
+
+def zone(name):
+    if name in ("Z", "UTC"):
+        return timezone.utc
+    if name == "SGT":
+        return SGT
+    sign = -1 if name[0] == "-" else 1
+    return timezone(sign * timedelta(hours=int(name[1:3]), minutes=int(name[-2:])))
 
 
 def wire_watch(text, where, year):
+    """A time with its own offset is used as written. One without is UTC if the report says "Times are UTC.",
+    and Singapore time (what older versions printed) if it does not."""
+    plain = timezone.utc if any(x.strip() == "Times are UTC." for x in text.splitlines()[:20]) else SGT
     cur = None
     for line in text.splitlines():
         m = WIRE.match(line.strip())
         if m:
             if cur:
                 yield cur
-            when = datetime.strptime(f"{m.group(1)} {year} {m.group(2)}", "%d %b %Y %H:%M").replace(tzinfo=timezone.utc)
-            votes = m.group(7).count(",") + 1
-            cur = make("wire-watch", "network", "high" if votes >= 3 else "medium", f"{m.group(5)} ({m.group(6)})", m.group(4),
-                       host=m.group(3), evidence=f"flagged by {m.group(7)}", time=when.isoformat())
+            tz = zone(m.group(3)) if m.group(3) else plain
+            when = datetime.strptime(f"{m.group(1)} {year} {m.group(2)}", "%d %b %Y %H:%M").replace(tzinfo=tz)
+            votes = m.group(8).count(",") + 1
+            cur = make("wire-watch", "network", "high" if votes >= 3 else "medium", f"{m.group(6)} ({m.group(7)})", m.group(5),
+                       host=m.group(4), evidence=f"flagged by {m.group(8)}", time=when.astimezone(timezone.utc).isoformat())
         elif cur and line.strip().startswith("why:"):
             cur["evidence"] = line.split(":", 1)[1].strip() + "; " + cur["evidence"]
         elif cur and line.strip().startswith("next:"):

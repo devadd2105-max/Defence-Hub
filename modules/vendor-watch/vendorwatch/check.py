@@ -59,6 +59,6 @@ def check(vendors=None, accounts=None, today=None):
         elif yes(a.get("admin", "")) and not yes(a.get("mfa", "")):
             alert("high", f"Administrator account {user} has no MFA", "T1078", a.get("system", ""), "Turn on MFA.", user)
         idle = age(a.get("last_used", ""), today)
-        if left is None and idle is not None and idle > 90:
+        if (left is None or left < 0) and idle is not None and idle > 90:    # a future leaving date is not "left"
             alert("medium", f"Account {user} has not been used for {idle} days", "T1078", a.get("system", ""), "Disable it unless it is needed.", user)
     return out

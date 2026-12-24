@@ -2,10 +2,10 @@ import json
 from datetime import datetime, timezone
 
 
-def make(severity, title, technique="", entity="", evidence="", user="", next_step=""):
+def make(severity, title, technique="", entity="", evidence="", user="", next_step="", host=""):
     return {"schema": "defence-alert/1", "tool": "phone-check", "layer": "device",
             "time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "severity": severity, "title": title,
-            "technique": technique, "host": "", "user": user, "ip": "", "entity": entity,
+            "technique": technique, "host": host, "user": user, "ip": "", "entity": entity,
             "evidence": evidence, "next_step": next_step}
 
 

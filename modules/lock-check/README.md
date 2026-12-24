@@ -6,7 +6,7 @@ If your laptop were lost or stolen today, what would the finder get? This reads 
 python3 -m lockcheck --facts
 ```
 
-Run it as administrator on Windows to read BitLocker. Anything it cannot read is listed as not checked.
+Run it as administrator on Windows to read BitLocker. Anything it cannot read is listed as not checked. Each alert's `host` is this computer's name.
 
 This copy lives in Defence-Hub. The tool also has [its own repository](https://github.com/devadd2105-max/Lock-Check).
 

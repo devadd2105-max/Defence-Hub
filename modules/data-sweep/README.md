@@ -9,4 +9,7 @@ python3 -m datasweep samples/
 ## Limits
 - Text files under 5 MB only: not inside PDFs, Office files, images, archives or databases.
 - Names, addresses, emails and phone numbers are not looked for.
-- Some random numbers will pass the check digit.
+- Some random numbers will pass the check digit, and large tables of numbers can raise false card alerts.
+- A card number sitting among other digits is found only if it is one block of 15 or 16 digits or written in the usual groups (such as 4-4-4-4 or 4-6-5).
+
+Exit code: 1 if anything was found, 2 if a path does not exist, otherwise 0.

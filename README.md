@@ -6,7 +6,7 @@
 
 # Defence-Hub
 
-The centre of thirty-one defensive tools: it takes their alerts, joins them into incidents on a [MITRE ATT&CK](https://attack.mitre.org) timeline, ranks them, and shows them on one dashboard along with weaknesses, tool activity and **what is not covered**. Eighteen tools live in their own repositories; seven more live in [`modules/`](modules) and also run on their own.
+The centre of thirty-one defensive tools: it takes their alerts, joins them into incidents on a [MITRE ATT&CK](https://attack.mitre.org) timeline, ranks them, and shows them on one dashboard along with weaknesses, tool activity and **what is not covered**. Eighteen of them live only in their own repositories and thirteen live in [`modules/`](modules), where they also run on their own (Scam-Check, Leak-Watch, Lock-Check and Phone-Check have their own repositories too). A fourteenth module, Drill-Range, tests the others.
 
 The idea is **defence in depth**. No single tool is enough and no set of tools makes a system impenetrable. What the set gives you is more than one chance to notice an attacker, and a way to see that the failed sign-ins, the new SSH key and the port scan were one person.
 
@@ -15,7 +15,7 @@ Python 3.10+ with no other packages.
 ## Dashboard
 
 ```
-python3 -m defencehub dashboard alerts --assets assets.csv      # prints a link with a one-time viewer token
+python3 -m defencehub dashboard alerts --assets assets.csv      # prints a link with a viewer token
 ```
 
 Any tool that writes its report into the `alerts` folder appears within a few seconds. A fixed demo with made-up data: [`reports/dashboard-demo.html`](reports/dashboard-demo.html) ([view online](https://devadd2105-max.github.io/Defence-Hub/reports/dashboard-demo.html)).
@@ -61,7 +61,7 @@ A practice attack on a weak shop, with and without the live tools: [reports/live
 | intel | [ATTACK-Assistant](https://github.com/devadd2105-max/ATTACK-Assistant) | its ATT&CK data names every technique on the timeline |
 | response | [Reflex](https://github.com/devadd2105-max/Reflex) | the other tools' alerts, which it turns into firewall blocks or locked accounts |
 
-Tools that write `defence-alert/1` lines are read directly. For the older tools, small readers turn their own JSON or text reports into alerts (see `defencehub/adapters.py`).
+Tools that write `defence-alert/1` lines are read directly. For the older tools, small readers turn their own JSON or text reports into alerts (see `defencehub/adapters.py`). A reader can only pass on what the report holds: Log-Lens reports name no machine, and name the account only for a sign-in that followed failures; Safe-Triage reports carry no time or machine. A Wire-Watch time with no zone is read as Singapore time, unless the report says `Times are UTC.`
 
 ## Run it
 
@@ -84,7 +84,7 @@ How the graph engine decides:
 - **Weak alerts need more.** A medium or low alert joins through strong evidence, or soon after and in attack order. Two serious alerts can bridge seven days.
 - **Different attackers stay apart**, even on the same server.
 - **Shared values are left out**, such as a DNS server or proxy.
-- **Weaknesses** with no time are attached to incidents on the same machine.
+- **Weaknesses** with no time, and any other finding with no time, are attached to incidents on the same machine or listed apart. They never go on the timeline.
 
 ## Results
 
@@ -104,7 +104,7 @@ Practice weeks have 30 to 60 machines, a week of noise and one to five planted a
 
 **Drills** ([modules/drill-range/scoreboard.md](modules/drill-range/scoreboard.md)): 9 of 9 expected catches on real processes, files and a local server, and 2 known blind spots missed.
 
-**On the older tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 273 alerts from 14 tools became 43 incidents, none labelled "likely attack", which is right because the samples come from unrelated made-up networks.
+**On the older tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 282 alerts from 14 tools became 46 incidents, none labelled "likely attack", which is right because the samples come from unrelated made-up networks.
 
 **Public attack data.** On [OTRF's recordings](reports/public-data.md) the earlier Windows-log tools alerted on 16 of 58 recordings held back for testing; with Host-Watch added, 51 of 58. Moving between machines is Hop-Watch's job, and Host-Watch covers what happens on the machine itself.
 
@@ -125,4 +125,4 @@ Practice weeks have 30 to 60 machines, a week of noise and one to five planted a
 
 ## Safety
 
-The hub reads reports and serves the dashboard on your own machine. Proc-Sentry reads process details, Backup-Check restores into memory only, and the drills stay in a temporary folder and on 127.0.0.1. Nothing kills programs or deletes your files. All samples are made-up practice data. Use it only on systems you own or are allowed to monitor.
+The hub reads reports and serves the dashboard on your own machine. Proc-Sentry reads process details and Backup-Check restores into memory only. The drills work in a temporary folder and on 127.0.0.1, except one that briefly makes and deletes a folder beside `modules/` or in your home folder. The hub and its modules do not kill programs or delete your files. Reflex, in its own repository, can stop a process or move a file into quarantine when run with `--apply`. All samples are made-up practice data. Use it only on systems you own or are allowed to monitor.

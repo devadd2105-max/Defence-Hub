@@ -16,4 +16,4 @@ Written by `drill.py`. These drills were written by the same author as the tools
 | cloud-lint | A public bucket and an open SSH port in an export | caught | caught |
 | live-watch | The alerts from these drills are joined into an incident | caught | caught |
 
-Caught 9 of 9 drills the tools should catch. 2 more are known blind spots.
+Caught 9 of 9 drills the tools should catch. Known blind spots: 2; 2 missed, 0 caught.

@@ -6,7 +6,8 @@ from statistics import median
 
 from .alerts import make
 
-LINE = re.compile(r'^(\S+) \S+ \S+ \[([^\]]+)\] "[^"]*" (\d{3})')
+# Apache writes a quotation mark inside the request as \" so a backslash and the character after it belong together.
+LINE = re.compile(r'^(\S+) \S+ \S+ \[([^\]]+)\] "(?:[^"\\]|\\.)*" (\d{3})')
 
 
 def parse(lines):

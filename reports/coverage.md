@@ -42,7 +42,7 @@ Stops attacks while they happen:
 - **Login-Shield**: password guessing, blocked at the server's firewall after the line is crossed
 - **Reflex**: any tool's high alert, turned into a firewall block or a locked account within seconds
 
-Not covered by any tool:
+Gaps that remain (some are partly covered):
 
 - **recovery**: Backup-Check tests that a backup restores. Nothing rebuilds a machine or recovers files without a good backup.
 - **cloud**: Cloud-Lint reads AWS exports when you run it. There is no live cloud monitoring.

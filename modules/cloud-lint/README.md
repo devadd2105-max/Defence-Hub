@@ -7,7 +7,7 @@ python3 -m cloudlint samples/*
 python3 -m unittest discover -s tests
 ```
 
-It reads bucket policies, public access blocks, security groups, IAM policy documents and the credential report, and reports public storage, management ports open to the internet, allow-everything policies, users without MFA and root access keys.
+It reads bucket policies, public access blocks, security groups, IAM policy documents (including `get-policy-version` replies) and the credential report (decoded CSV or the raw `get-credential-report` reply), and reports public storage, management ports open to the internet, allow-everything policies, users and root accounts without MFA, and root access keys. A layout it does not recognise is reported as not checked.
 
 ## Limits
 - AWS only. It has not been tried on a real account's export, only on the small practice files here.

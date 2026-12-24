@@ -1,11 +1,13 @@
 import hashlib
 import json
+import lzma
 import math
 import os
 import random
 import tarfile
 import time
 import zipfile
+import zlib
 from collections import Counter
 
 from .alerts import make
@@ -40,6 +42,8 @@ def check(source, backups, max_age_hours=26, sample=50, state=None, seed=None):
     def alert(severity, title, tech, entity, evidence, step):
         out.append(make(severity, title, tech, entity=entity, evidence=evidence, next_step=step))
 
+    if not os.path.isdir(source):
+        alert("high", "The source folder cannot be found, so no files were compared", "T1490", source, "not a folder", "Check the path given to the check.")
     latest = newest(backups) if os.path.isdir(backups) else None
     if not latest:
         alert("high", "There is no backup", "T1490", backups, "no archive found", "Make a backup now and find out why none exists.")
@@ -50,8 +54,9 @@ def check(source, backups, max_age_hours=26, sample=50, state=None, seed=None):
         alert("high", f"The newest backup is {age:.0f} hours old", "T1490", latest, f"limit is {max_age_hours} hours", "Check the backup job.")
     try:
         files = members(latest)
-        wanted = {}
-        for base, _, names in os.walk(source):
+        wanted, unread = {}, []
+        walk = os.walk(source, onerror=lambda e: unread.append(os.path.relpath(e.filename, source))) if os.path.isdir(source) else []
+        for base, _, names in walk:
             for n in names:
                 p = os.path.join(base, n)
                 if os.path.isfile(p) and not os.path.islink(p):
@@ -66,18 +71,26 @@ def check(source, backups, max_age_hours=26, sample=50, state=None, seed=None):
                 wrong.append(name)
                 continue
             data = files[name][1]()
-            with open(stable[name], "rb") as fh:
-                if hashlib.sha256(fh.read()).digest() != hashlib.sha256(data).digest():
+            try:                                                    # a source problem is not a backup problem
+                with open(stable[name], "rb") as fh:
+                    original = fh.read()
+            except OSError:
+                unread.append(name)
+            else:
+                if hashlib.sha256(original).digest() != hashlib.sha256(data).digest():
                     wrong.append(name)
             if name.lower().endswith(TEXT) and len(data) > 512 and entropy(data) > 7.2:
                 scrambled.append(name)
-    except (OSError, tarfile.TarError, zipfile.BadZipFile, EOFError, RuntimeError, ValueError) as e:
+    except (OSError, tarfile.TarError, zipfile.BadZipFile, zlib.error, lzma.LZMAError, EOFError, RuntimeError, ValueError) as e:
         alert("high", "The newest backup cannot be opened or restored", "T1490", latest, type(e).__name__, "Restore from an older copy to test it, then fix the job.")
         return out
+    if unread:
+        alert("high", f"{len(unread)} source files or folders could not be read, so they were not compared", "T1490", source,
+              ", ".join(unread[:5]), "Run the check with an account that can read the originals.")
     if missing:
         alert("high", f"{len(missing)} files are missing from the backup", "T1490", latest, ", ".join(missing[:5]), "Check what the backup job leaves out.")
     if wrong:
-        alert("high", f"{len(wrong)} of {len(picks)} restored files do not match the originals", "T1490", latest, ", ".join(wrong[:5]), "Do not rely on this backup.")
+        alert("high", f"{len(wrong)} of {len(picks) - len(set(unread) & set(picks))} restored files do not match the originals", "T1490", latest, ", ".join(wrong[:5]), "Do not rely on this backup.")
     if scrambled:
         alert("high", f"{len(scrambled)} text files in the backup look encrypted", "T1486", latest, ", ".join(scrambled[:5]),
               "Ransomware may have reached the files before the backup. Keep the older copies.")

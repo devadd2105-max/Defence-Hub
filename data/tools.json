@@ -7,7 +7,7 @@
    "repo": "devadd2105-max/Wire-Watch",
    "page": "https://devadd2105-max.github.io/Wire-Watch/",
    "results": [
-    "0.90 F1 for the classifier (2 unseen test days)",
+    "0.98 F1 for the classifier (2 unseen test days)",
     "0 false alarms from the rules (5,759 host windows)",
     "0.92 vs 0.08 anomaly detector vs classifier on an attack it never trained on (DNS tunnelling recall)"
    ],
@@ -50,6 +50,7 @@
     "T1071.004",
     "T1105",
     "T1110",
+    "T1213",
     "T1557.002"
    ]
   },
@@ -68,9 +69,9 @@
     "The verifier tests many packets, not every packet, so \"0 disproved\" is strong evidence, not proof.",
     "Only the filter table is checked for mistakes",
     "Interfaces are compared by name and + prefix only, so a rule hidden by an eth0 rule plus an eth1 rule is missed.",
-    "Rules after a jump to a user chain are never called hidden, because the user chain may send packets back.",
-    "\"Too broad\" cannot know your network",
-    "The practice rulesets were written by the same person as the checks, so planted-mistake scores are an upper bound"
+    "When looking for several rules that hide one together, only rules after the last jump to a user chain are counted.",
+    "The \"too broad\" check looks for earlier drops and for split source ranges inside one chain only, and split ranges are only checked for the listed admin ports",
+    "\"Too broad\" cannot know your network"
    ],
    "techniques": []
   },
@@ -108,9 +109,11 @@
    ],
    "limits": [
     "The registrable part of a domain comes from a short built-in list, not the full public suffix list, so some country domains are grouped wrongly.",
-    "Only the top Authentication-Results line is trusted",
-    "ZIPs are listed but not opened, and other archives (RAR, 7z) are not looked into at all.",
-    "It does not look up anything online: no domain age, no reputation lists, no link following."
+    "Only the top Authentication-Results line is read",
+    "A sender who knows your server's domain can still write that line with your name on it",
+    "A real line that names a different domain from the receiving server, or no server at all, has its passes ignored, so a real click-tracking link can then be rated high.",
+    "A real brand under another country ending (amazon.sg next to the built-in amazon.com) is flagged as a lookalike.",
+    "Punycode look-alikes are matched only for accents and a short list of Cyrillic and Greek letters"
    ],
    "techniques": [
     "T1027.013",
@@ -135,6 +138,7 @@
     "0 of 24 real harmless programs called suspicious"
    ],
    "limits": [
+    "One rule alone does not change the verdict",
     "DebuggerCheck is noisy",
     "Imports can be hidden",
     "No real malware was used",
@@ -160,8 +164,9 @@
     "Keep the baseline where the machine cannot change it",
     "It only sees files",
     "The watch list covers the common Linux places, not every one: other shells, Git hooks, Python start-up files and browser extensions are not on it.",
-    "Anything under the ransomware threshold (10 files) or that leaves each file's first 4 KB readable is missed.",
-    "Every change to a persistence place is reported, including your own"
+    "Anything under the ransomware threshold (10 files) or that leaves each file's first 4 KB readable is missed",
+    "Converting 10 or more readable files into a format it does not recognise, keeping their names (WAV to MP3, say), can look like encryption.",
+    "Folders named .git, __pycache__ or node_modules are skipped wherever they are, so a web shell inside one is not seen"
    ],
    "techniques": [
     "T1037.004",
@@ -284,8 +289,9 @@
     "The simulator and the rules share a blind spot",
     "Signatures also flag harmless text",
     "One change was made after testing",
-    "Only GET query strings are logged by web servers, so payloads in POST bodies or headers are invisible here.",
-    "A shared address (a school or office behind one public IP) can look like spraying."
+    "Access logs record the request line, including the query string, but not the request body, and payload rules read only the path and query",
+    "A server with password sign-in switched off logs only Invalid user ..",
+    "A key (not password) sign-in that fails for a user name containing a space is not read."
    ],
    "techniques": [
     "T1078",
@@ -307,6 +313,7 @@
     "6.6 false alarms per week (busy practice network)"
    ],
    "limits": [
+    "An earlier version could name the machine itself as the source",
     "It reads saved logs after the fact",
     "What it sees depends on logging",
     "Learning assumes the first days are clean",
@@ -348,6 +355,7 @@
    ],
    "limits": [
     "It reads text only",
+    "An unquoted password is only looked for in config files, and only if it has both letters and digits.",
     "It cannot tell whether a key still works",
     "It finds secrets someone left by mistake",
     "With --git it reads up to 2,000 commits"
@@ -439,7 +447,7 @@
     "It is a signature and anomaly filter, not proof that a site is safe",
     "The everyday-text set was written by me, not collected from real users",
     "The learned profile is only as good as the traffic it learned from",
-    "It reads whole request bodies into memory (up to max_body) and refuses chunked request bodies",
+    "It reads whole request bodies into memory (up to max_body, packed and unpacked), refuses chunked request bodies, and refuses compressed bodies other than gzip and deflate",
     "It speaks HTTP/1.1 to visitors and plain HTTP or HTTPS to the backend",
     "Rate limits and bans are kept in memory, so they reset on restart and are not shared between several copies."
    ],
@@ -467,9 +475,9 @@
     "Attacks spread thinly over many addresses cannot be stopped by blocking addresses",
     "Distributed guessing and credential stuffing are only partly refused",
     "Blocking happens after the log line is written",
+    "`unblock` does not tell a running `watch`",
     "Logs that only have host names cannot be blocked",
-    "An attacker who uses each address only a few times",
-    "The practice weeks are simulated, and I wrote the simulation"
+    "An attacker who uses each address only a few times"
    ],
    "techniques": [
     "T1078",

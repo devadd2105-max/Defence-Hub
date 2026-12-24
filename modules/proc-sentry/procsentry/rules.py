@@ -7,10 +7,12 @@ SERVERS = {"nginx", "apache2", "httpd", "php-fpm", "mysqld", "postgres", "redis-
 SHELLS = {"sh", "bash", "dash", "zsh", "ash"}
 INTERPRETERS = SHELLS | {"python", "python3", "perl", "ruby", "node", "php"}
 SECRET = re.compile(r"((?:pass(?:word|wd)?|token|secret|api[_-]?key)[=: ]+)\S+|(://[^/:@\s]+:)[^@\s]+@", re.I)
+# the rest of one command, up to a pipe: ";" or "&" end it, except inside quotes or in "?a=1&b=2" and "2>&1"
+SAME_COMMAND = r"""(?:'[^']*'|"[^"]*"|'(?![^']*')|"(?![^"]*")|&(?![&\s])|[^;&'"])*"""
 COMMANDS = [
     (re.compile(r"/dev/(tcp|udp)/|\bn(c|cat)\b[^|;]*\s-e\s|\bsocat\b.*exec:", re.I), "high", "A shell is being wired to the network", "T1059.004"),
-    (re.compile(r"\b(curl|wget)\b[^;&]*\|\s*(sudo\s+)?(ba|da|z)?sh\b"), "high", "A download is piped straight into a shell", "T1105"),
-    (re.compile(r"base64\s+(-d|--decode)[^;&]*\|\s*(ba|da|z)?sh\b"), "high", "Hidden (base64) commands are run by a shell", "T1059.004"),
+    (re.compile(r"\b(curl|wget)\b" + SAME_COMMAND + r"\|\s*(sudo\s+)?(ba|da|z)?sh\b"), "high", "A download is piped straight into a shell", "T1105"),
+    (re.compile(r"base64\s+(-d|--decode)" + SAME_COMMAND + r"\|\s*(ba|da|z)?sh\b"), "high", "Hidden (base64) commands are run by a shell", "T1059.004"),
     (re.compile(r"\bhistory\s+-c\b|\bshred\b.*\.bash_history|ln\s+-sf?\s+/dev/null\s+\S*bash_history"), "medium", "Command history is being erased", "T1070.003"),
     (re.compile(r"\brm\s+-\w*[rf]\w*\s+/var/log|\btruncate\b.*\s/var/log/"), "high", "System logs are being erased", "T1685.006"),
 ]
@@ -33,7 +35,8 @@ def check(p):
         script = next((c for c in cmd[1:] if not c.startswith("-")), "")
         if script.startswith(TEMP) and "-c" not in cmd[:2]:
             out.append(("medium", "A script in a temporary folder is being run", "T1204.002"))
-    if p.get("parent") in SERVERS and name in SHELLS:
+    parent = p.get("parent") or ""
+    if (parent in SERVERS or re.sub(r"\d+(\.\d+)*$", "", parent) in SERVERS) and name in SHELLS:     # php-fpm8.2, tomcat9
         out.append(("high", f"The server program {p['parent']} started a shell", "T1505.003"))
     for pattern, severity, title, tech in COMMANDS:
         if pattern.search(joined):

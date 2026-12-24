@@ -156,32 +156,34 @@ Weaknesses on the same machines that may have helped:
 | network | Wire-Watch, Packet-Trail, Firewall-Lint | 7 |
 | dns | Domain-Sift | 8 |
 | email | Mail-Trace | 2 |
-| endpoint | Safe-Triage, File-Sentry, Proc-Sentry | 10 |
+| endpoint | Safe-Triage, File-Sentry, Proc-Sentry, Host-Watch | 10 |
 | host-config | Harden-Check | 2 |
-| identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield, Vendor-Watch | 13 |
+| identity | Access-Audit, Log-Lens, Hop-Watch, Login-Shield, Vendor-Watch, Leak-Watch | 13 |
 | web | Web-Guard, Front-Gate, Flood-Watch | 9 |
 | code | Secret-Sweep, Data-Sweep | 3 |
 | dependencies | Dep-Audit | 1 |
 | cloud | Cloud-Lint | 0 |
 | recovery | Backup-Check | 0 |
 | intel | ATTACK-Assistant | 0 |
-| response | Reflex, Live-Watch | 0 |
+| response | Reflex, Live-Watch, Data-Guard | 0 |
+| message | Scam-Check | 0 |
+| device | Lock-Check, Phone-Check | 0 |
 
 | ATT&CK stage | Tools that detect it | Tools that find weaknesses it uses |
 |---|---|---|
 | Reconnaissance | Front-Gate, Log-Lens | - |
 | Resource Development | Mail-Trace | - |
-| Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace | Cloud-Lint, Dep-Audit, Harden-Check, Vendor-Watch |
-| Execution | File-Sentry, Front-Gate, Hop-Watch, Proc-Sentry | Harden-Check |
-| Persistence | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Proc-Sentry | Cloud-Lint, Harden-Check, Vendor-Watch |
-| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
-| Stealth | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Proc-Sentry, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
-| Defense Impairment | File-Sentry, Proc-Sentry | Harden-Check, Web-Guard |
-| Credential Access | Access-Audit, File-Sentry, Hop-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Secret-Sweep, Web-Guard |
-| Discovery | Front-Gate, Packet-Trail, Wire-Watch | Harden-Check |
+| Initial Access | Access-Audit, Front-Gate, Hop-Watch, Log-Lens, Login-Shield, Mail-Trace, Scam-Check | Cloud-Lint, Dep-Audit, Harden-Check, Vendor-Watch |
+| Execution | File-Sentry, Front-Gate, Hop-Watch, Host-Watch, Proc-Sentry | Harden-Check |
+| Persistence | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Proc-Sentry | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Privilege Escalation | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Stealth | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Mail-Trace, Proc-Sentry, Safe-Triage | Cloud-Lint, Harden-Check, Vendor-Watch |
+| Defense Impairment | File-Sentry, Host-Watch, Proc-Sentry | Harden-Check, Web-Guard |
+| Credential Access | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Leak-Watch, Phone-Check, Secret-Sweep, Web-Guard |
+| Discovery | Front-Gate, Host-Watch, Packet-Trail, Wire-Watch | Harden-Check |
 | Lateral Movement | Hop-Watch | Harden-Check |
-| Collection | Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Web-Guard |
-| Command And Control | Domain-Sift, File-Sentry, Packet-Trail, Proc-Sentry, Wire-Watch | Harden-Check |
+| Collection | Data-Guard, Host-Watch, Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Phone-Check, Web-Guard |
+| Command And Control | Domain-Sift, File-Sentry, Host-Watch, Packet-Trail, Proc-Sentry, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
 | Impact | Backup-Check, File-Sentry, Flood-Watch | Harden-Check |
 
@@ -191,12 +193,12 @@ Stops attacks while they happen:
 - **Login-Shield**: password guessing, blocked at the server's firewall after the line is crossed
 - **Reflex**: any tool's high alert, turned into a firewall block or a locked account within seconds
 
-Not covered by any tool:
+Gaps that remain (some are partly covered):
 
 - **recovery**: Backup-Check tests that a backup restores. Nothing rebuilds a machine or recovers files without a good backup.
 - **cloud**: Cloud-Lint reads AWS exports when you run it. There is no live cloud monitoring.
-- **mobile**: Phones and tablets are not covered.
-- **people**: Calls, messages, training and reporting habits are outside what software here can check.
+- **mobile**: Phone-Check reads an Android phone's settings when you plug it in. iPhones and tablets are not covered.
+- **people**: Scam-Check reads a message you paste in. Calls, training and reporting habits are outside what software here can check.
 
 | Tool | Layer | Reads | Best result | Says it cannot |
 |---|---|---|---|---|
@@ -225,3 +227,9 @@ Not covered by any tool:
 | [Data-Sweep](https://github.com/devadd2105-max/Defence-Hub) | code | personal data in text files |  | Text files under 5 MB only: not inside PDFs, Office files, images, archives or databases; Names, addresses, emails and phone numbers are not looked for; Some random numbers will pass the check digit |
 | [Flood-Watch](https://github.com/devadd2105-max/Defence-Hub) | web | web server access logs |  | It reports after reading the log; A flood large enough to fill your connection has to be absorbed by your provider, not by your server |
 | [Live-Watch](https://github.com/devadd2105-max/Defence-Hub) | response | alerts as they arrive |  | One process and one SQLite file; It re-joins the latest 5,000 alerts each time something new arrives; A stolen agent key lets an attacker send false alerts until you replace the key |
+| [Host-Watch](https://github.com/devadd2105-max/Defence-Hub) | endpoint | Windows event and Sysmon logs from one machine | 45/58 unseen public attack recordings alerted (41 ignoring log clearing) | Moving between machines is mostly missed; A single command that lists users or groups is not alerted; Easy disguises get past it |
+| [Scam-Check](https://github.com/devadd2105-max/Scam-Check) | message | an SMS or chat message you paste in | 15/15 invented test messages (not real ones) | It has not been measured on real scam messages; A polite message with no link and no request yet, the usual start of a long con, passes; English only, and it knows only the brands listed in the code |
+| [Leak-Watch](https://github.com/devadd2105-max/Leak-Watch) | identity | a password, or a password manager's export | Checked against the live breach service | It cannot see whether your email address or personal details are being sold; A password that is not listed can still be stolen or guessed; A password manager's export holds everything in plain text |
+| [Lock-Check](https://github.com/devadd2105-max/Lock-Check) | device | a computer's own settings | 4 settings read on Windows, macOS and Linux | It cannot stop a theft, find the device or wipe it; Screen lock on macOS, and automatic sign-in and firewall on Linux, are not read yet; Encryption does not protect a computer that is stolen while unlocked |
+| [Phone-Check](https://github.com/devadd2105-max/Phone-Check) | device | an Android phone over adb | Tested on an emulator, not a physical phone | Android only; It does not scan for malware; Tested on an emulator and sample readings, not on a physical phone |
+| [Data-Guard](https://github.com/devadd2105-max/Defence-Hub) | response | the replies a site sends out | Cut the records taken in a practice attack run (see reports/live-attack-test.md) | An attacker under the limits still gets records; Encoded records pass unseen; A real bulk export is held too |

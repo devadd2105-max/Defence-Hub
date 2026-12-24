@@ -43,6 +43,14 @@ class T(unittest.TestCase):
         self.now += 4000
         self.assertTrue(self.g.decide("a", people(0, 1)))
 
+    def test_resent_record_stays_counted(self):
+        self.g.decide("a", people(0, 15))
+        self.now += 3000
+        self.assertTrue(self.g.decide("a", people(0, 15)))      # the same records leave again
+        self.now += 1000                                        # over an hour after the first send, not the second
+        self.assertEqual(self.g.let_out(), 15)
+        self.assertFalse(self.g.decide("a", people(15, 30)))
+
     def test_unreadable_is_held(self):
         self.assertIsNone(records(b"xx", "br"))
         self.assertFalse(self.g.decide("a", None))

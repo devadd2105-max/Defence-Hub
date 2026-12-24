@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Drill-Range: do harmless things that look like an attack, then see whether the tools noticed.
 
-Everything happens in a temporary folder and on 127.0.0.1. It starts only its own short-lived
-programs, downloads nothing and changes nothing else. Run it on a machine you own (root gives the
+The drills work in a temporary folder and on 127.0.0.1, except the renamed-program drill, which
+needs an ordinary folder: it makes a short-lived one beside the modules folder (or in your home
+folder) and deletes it. It starts only its own short-lived programs and downloads nothing. Run it on a machine you own (root gives the
 endpoint drills the kernel's event feed).   sudo python3 drill.py [--report scoreboard.md]
 """
 import os
@@ -22,6 +23,7 @@ from backupcheck.check import check as backup_check  # noqa: E402
 from cloudlint.lint import lint  # noqa: E402
 from livewatch.server import App  # noqa: E402
 from procsentry.alerts import line  # noqa: E402
+from procsentry.rules import TEMP  # noqa: E402
 from procsentry.watch import Watcher  # noqa: E402
 
 
@@ -29,8 +31,17 @@ def run(argv):
     subprocess.run(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20, check=False)
 
 
+def ordinary_folder(candidates):
+    """The first folder that exists, can be written to and is not a temporary one, else None."""
+    for c in candidates:
+        real = os.path.realpath(c)
+        if os.path.isdir(real) and os.access(real, os.W_OK) and not (real + "/").startswith(TEMP):
+            return real
+    return None
+
+
 def endpoint(tmp):
-    """(name, technique expected, should the tool see it?, action)."""
+    """(name, technique expected, should the tool see it?, action, text that marks its alerts)."""
     def copy(src, name):
         dst = os.path.join(tmp, name)
         shutil.copy(os.path.realpath(src), dst)
@@ -64,8 +75,10 @@ def endpoint(tmp):
     def inside_interpreter():
         run([sys.executable, "-c", "import os,time;os.listdir('/etc');time.sleep(1)"])
 
+    base = ordinary_folder((os.path.dirname(MODULES), os.path.expanduser("~")))
+    home = os.path.join(base, f".drill-tmp-{os.getpid()}") if base else None
+
     def renamed_in_place():
-        home = os.path.join(os.path.dirname(MODULES), ".drill-tmp")
         os.makedirs(home, exist_ok=True)
         try:
             dst = os.path.join(home, "systemd-helper")
@@ -75,14 +88,31 @@ def endpoint(tmp):
         finally:
             shutil.rmtree(home, ignore_errors=True)
 
-    return [("A downloaded program is run from a temporary folder", "T1204.002", True, dropped_program),
-            ("A script dropped in a temporary folder is run", "T1204.002", True, dropped_script),
-            ("A web server starts a shell", "T1505.003", True, web_shell),
-            ("A download is piped into a shell", "T1105", True, pipe_to_shell),
-            ("A temporary program wires a shell to the network", "T1071.001", True, shell_to_network),
-            ("A new listening port opens", "T1571", True, new_port),
-            ("Attacker code runs inside a trusted interpreter", None, False, inside_interpreter),
-            ("A renamed program runs from an ordinary folder", None, False, renamed_in_place)]
+    return [("A downloaded program is run from a temporary folder", "T1204.002", True, dropped_program, None),
+            ("A script dropped in a temporary folder is run", "T1204.002", True, dropped_script, None),
+            ("A web server starts a shell", "T1505.003", True, web_shell, None),
+            ("A download is piped into a shell", "T1105", True, pipe_to_shell, None),
+            ("A temporary program wires a shell to the network", "T1071.001", True, shell_to_network, None),
+            ("A new listening port opens", "T1571", True, new_port, None),
+            ("Attacker code runs inside a trusted interpreter", None, False, inside_interpreter, "os.listdir('/etc')"),
+            ("A renamed program runs from an ordinary folder", None, False, renamed_in_place if home else None, home)]
+
+
+def noticed(new, tech, mark):
+    """An expected drill needs its technique. A blind spot counts as noticed only if an alert is about
+    that drill's own program, not about something else happening on the machine."""
+    if tech:
+        return any(a["technique"] == tech for a in new)
+    return any(mark in a["entity"] + " " + a["evidence"] for a in new)
+
+
+def summary(rows):
+    expected = [r for r in rows if r[2]]
+    blind = [r for r in rows if not r[2]]
+    text = (f"Caught {sum(bool(r[3]) for r in expected)} of {len(expected)} drills the tools should catch. "
+            f"Known blind spots: {len(blind)}; {sum(r[3] is False for r in blind)} missed, {sum(r[3] is True for r in blind)} caught")
+    skipped = sum(r[3] is None for r in blind)
+    return text + (f", {skipped} not run (no ordinary folder to use)." if skipped else ".")
 
 
 def backups(tmp):
@@ -105,13 +135,14 @@ def main():
         thread = threading.Thread(target=watcher.watch, kwargs={"seconds": 40, "every": 0.5, "ready": ready}, daemon=True)
         thread.start()
         ready.wait(20)
-        for name, tech, should, action in drills:
+        for name, tech, should, action, mark in drills:
+            if action is None:
+                rows.append(("proc-sentry", name, should, None))
+                continue
             before = len(seen)
             action()
             time.sleep(1)
-            new = seen[before:]
-            caught = any(a["technique"] == tech for a in new) if tech else bool(new)
-            rows.append(("proc-sentry", name, should, caught))
+            rows.append(("proc-sentry", name, should, noticed(seen[before:], tech, mark)))
         thread.join(45)
         found = backups(tmp)
         rows.append(("backup-check", "The backup holds encrypted files", True, any(a["technique"] == "T1486" for a in found)))
@@ -129,10 +160,9 @@ def main():
 
     out = ["| Tool | Drill | Expected | Result |", "|---|---|---|---|"]
     for tool, name, should, caught in rows:
-        out.append(f"| {tool} | {name} | {'caught' if should else 'missed'} | {'caught' if caught else 'missed'} |")
+        out.append(f"| {tool} | {name} | {'caught' if should else 'missed'} | {'not run' if caught is None else 'caught' if caught else 'missed'} |")
     expected = [r for r in rows if r[2]]
-    out.append(f"\nCaught {sum(r[3] for r in expected)} of {len(expected)} drills the tools should catch. "
-               f"{sum(not r[2] for r in rows)} more are known blind spots.")
+    out.append("\n" + summary(rows))
     text = "\n".join(out) + "\n"
     print(text)
     if "--report" in sys.argv:

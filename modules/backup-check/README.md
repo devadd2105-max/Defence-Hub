@@ -7,7 +7,7 @@ python3 -m backupcheck ~/Documents /mnt/backups --state backup-state.json
 python3 -m unittest discover -s tests
 ```
 
-It reports: no backup, an old backup, an archive that will not open, missing files, files that differ, text files that look encrypted, a backup that shrank by half, and a backup your own account can overwrite.
+It reports: no backup, an old backup, an archive that will not open, missing files, files that differ, text files that look encrypted, a backup that shrank by half, and a backup your own account can overwrite. It also reports a source folder that cannot be found and source files it cannot read, because those were not compared.
 
 ## Limits
 - It reads `.tar`, `.tar.gz`, `.tar.xz`, `.tar.bz2` and `.zip`, not disk images or cloud backup services.

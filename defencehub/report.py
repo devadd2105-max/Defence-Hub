@@ -40,14 +40,14 @@ def text(r, cov, problems=()):
     if len(r["incidents"]) > SHOW:
         out.append(f"\n... and {len(r['incidents']) - SHOW} smaller incidents (see --format json)")
     if r["posture"]:
-        out.append("\nFix list (weaknesses with no attack seen on them):")
+        out.append("\nFix list (weaknesses with no attack seen on them, and findings that carry no time):")
         for p in sorted(r["posture"], key=lambda p: {"high": 0, "medium": 1, "low": 2}[p["severity"]])[:30]:
             out.append(f"  [{p['severity']}] {p['tool']}: {p['title']} ({p['host'] or p['entity']})")
     out.append("\nCoverage: " + "; ".join(f"{l}: {', '.join(t) or 'none'}" + (f" ({n} alerts here)" if n else "") for l, t, n in cov["layers"]))
     gaps = [tac for tac, d, p in cov["tactics"] if not d]
     out.append("ATT&CK stages no tool detects: " + (", ".join(gaps) or "none"))
     out.append("Stops attacks live: " + "; ".join(f"{t} ({w})" for t, w in cov["live"]))
-    out.append("Not covered at all: " + "; ".join(n for n, _ in cov["not_covered"]))
+    out.append("Gaps that remain (some are partly covered): " + "; ".join(n for n, _ in cov["not_covered"]))
     if problems:
         out.append("\nProblems reading input:\n  " + "\n  ".join(problems[:20]))
     return "\n".join(out) + "\n"
@@ -92,7 +92,7 @@ def coverage_md(cov):
     for tac, d, p in cov["tactics"]:
         out.append(f"| {tac} | {', '.join(d) or '**none**'} | {', '.join(p) or '-'} |")
     out += ["", "Stops attacks while they happen:", ""] + [f"- **{t}**: {w}" for t, w in cov["live"]]
-    out += ["", "Not covered by any tool:", ""] + [f"- **{n}**: {why}" for n, why in cov["not_covered"]]
+    out += ["", "Gaps that remain (some are partly covered):", ""] + [f"- **{n}**: {why}" for n, why in cov["not_covered"]]
     out += ["", "| Tool | Layer | Reads | Best result | Says it cannot |", "|---|---|---|---|---|"]
     for t in cov["tools"]:
         out.append(f"| [{t['tool']}](https://github.com/{t['repo']}) | {t['layer']} | {t['sees']} | {t['results'][0] if t['results'] else ''} | "
@@ -159,7 +159,7 @@ def coverage_html(cov):
     return (f"<h2>Coverage</h2><table><tr><th>Layer</th><th>Tools</th><th>Alerts here</th></tr>{lay}</table>"
             f"<table><tr><th>ATT&amp;CK stage</th><th>Detected by</th><th>Weaknesses found by</th></tr>{tac}</table>"
             f"<p>Stops attacks while they happen:</p><ul>{live}</ul>"
-            f"<p>Not covered by any tool:</p><ul>{gaps}</ul>"
+            f"<p>Gaps that remain (some are partly covered):</p><ul>{gaps}</ul>"
             f"<table><tr><th>Tool</th><th>Layer</th><th>Best result</th><th>Says it cannot</th></tr>{tools}</table>")
 
 

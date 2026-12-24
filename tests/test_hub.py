@@ -55,6 +55,40 @@ class Readers(unittest.TestCase):
             self.assertEqual(("T1046", "high", "find it"), (out["ww.txt"][0]["technique"], out["ww.txt"][0]["severity"], out["ww.txt"][0]["next_step"]))
             self.assertEqual("2026-11-08T21:24:00+00:00", out["mt.json"][0]["time"])
 
+    def read_one(self, name, text):
+        with tempfile.TemporaryDirectory() as d:
+            return adapters.read(write(d, name, text), 2026)
+
+    def test_wire_watch_times_and_zones(self):
+        row = "[20 Jan 08:20{}] 10.0.0.11: T1046 Network Service Discovery (Discovery)  (flagged by rules, classifier)\n"
+        for head, mark, want in (("", "", "00:20"), ("", " +08:00", "00:20"), ("", "+0800", "00:20"), ("", " SGT", "00:20"),
+                                 ("Times are UTC.\n", "", "08:20"), ("", " UTC", "08:20")):
+            got = self.read_one("ww.txt", head + row.format(mark))
+            self.assertEqual([a["time"] for a in got], [f"2026-01-20T{want}:00+00:00"], (head, mark))
+
+    def test_mail_address_is_the_one_that_reached_the_receiver(self):
+        mail = {"verdict": "suspicious", "authentication": {}, "findings": [{"severity": "high", "check": "c"}],
+                "to": ["a@acme.example"], "route": [{"ip": "203.0.113.5"}, {"ip": "198.51.100.9"}, {"ip": "10.0.0.2"}]}
+        got = self.read_one("mt.json", json.dumps(mail))[0]
+        self.assertEqual((got["ip"], got["user"]), ("198.51.100.9", "a@acme.example"))
+
+    def test_log_lens_account_is_read_from_its_sentence(self):
+        rows = [{"technique": "T1078", "src": "198.51.100.1", "start": 1800000000, "severity": "high", "detail": "deploy signed in after 52 failures from the same address"},
+                {"technique": "T1110.001", "src": "198.51.100.1", "start": 1800000000, "severity": "medium", "detail": "52 failed sign-ins"}]
+        self.assertEqual([a["user"] for a in self.read_one("ll.json", json.dumps(rows))], ["deploy", ""])
+
+    def test_safe_triage_severity_follows_its_verdict(self):
+        row = {"file": "a.exe", "sha256": "0" * 64, "matches": [{"rule": "r", "technique": "T1055"}], "findings": []}
+        rows = [dict(row, verdict="suspicious: examine in a sandbox before trusting it", score=6),
+                dict(row, verdict="worth a closer look", score=4), dict(row, verdict="looks ordinary", score=2)]
+        self.assertEqual([a["severity"] for a in self.read_one("st.json", json.dumps(rows))], ["high", "medium"])
+
+    def test_domain_sift_time_and_machine(self):
+        d = {"lookups": 1, "alerts": [{"machine": "10.0.0.4", "verdict": "likely infected", "flagged": 12,
+                                       "first_seen": "2026-11-08T03:25:27+00:00", "next_step": "T1568.002"}]}
+        a = self.read_one("ds.json", json.dumps(d))[0]
+        self.assertEqual((a["host"], a["severity"], a["time"]), ("10.0.0.4", "high", "2026-11-08T03:25:27+00:00"))
+
     def test_unknown_file_is_a_problem_not_a_crash(self):
         with tempfile.TemporaryDirectory() as d:
             probs = []
@@ -116,6 +150,13 @@ class Whole(unittest.TestCase):
         self.assertNotIn("live response", [n for n, _ in c["not_covered"]])
         self.assertEqual([t for t, _ in c["live"]], ["Front-Gate", "Login-Shield", "Reflex"])
         self.assertEqual(15, len(c["layers"]))
+
+    def test_gap_heading_does_not_say_uncovered(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main(["coverage", "--format", "text"])
+        self.assertIn("Gaps that remain", buf.getvalue())
+        self.assertNotIn("Not covered at all", buf.getvalue())
 
     def test_hard_cases_run(self):
         self.assertEqual(10, len(list(hard_cases.run())))

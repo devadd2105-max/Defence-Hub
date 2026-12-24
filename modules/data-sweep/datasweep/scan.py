@@ -7,7 +7,9 @@ import re
 from .alerts import make
 
 NRIC = re.compile(r"(?<![A-Z0-9])[STFGM]\d{7}[A-Z](?![A-Z0-9])")
-CARD = re.compile(r"(?<![\d.])(?:\d[ -]?){12,18}\d(?![\d.])")
+# a run of digit groups; the look-behind and the check in card_numbers leave decimal numbers alone
+DIGITS = re.compile(r"(?<!\d)(?<!\d\.)\d+(?:[ -]\d+)*")
+SHAPES = {(15,), (16,), (4, 4, 4, 4), (4, 4, 4, 4, 3), (4, 6, 5), (4, 6, 4)}
 SKIP = {".git", "node_modules", "__pycache__", ".venv"}
 LETTERS = {"S": "JZIHGFEDCBA", "T": "JZIHGFEDCBA", "F": "XWUTRQPNMLK", "G": "XWUTRQPNMLK", "M": "KLJNPQRTUWX"}
 OFFSET = {"S": 0, "T": 4, "F": 0, "G": 4, "M": 3}
@@ -28,10 +30,33 @@ def card_ok(s):
     return sum(x if i % 2 == 0 else (x * 2 - 9 if x > 4 else x * 2) for i, x in enumerate(reversed(d))) % 10 == 0
 
 
+def card_numbers(text):
+    """Card numbers in each run of digit groups, even when other digits sit before or after them."""
+    found = set()
+    for m in DIGITS.finditer(text):
+        groups = re.split("[ -]", m.group())
+        if re.match(r"\.\d", text[m.end():m.end() + 2]):
+            groups.pop()                    # the last group is the whole part of a decimal number
+        i = 0
+        while i < len(groups):
+            tries, digits = [], ""
+            for j in range(i, len(groups)):
+                digits += groups[j]
+                if len(digits) > 19:
+                    break
+                # the whole run may be grouped in any way; a part of it must be grouped the way cards are printed
+                if (i == 0 and j == len(groups) - 1) or tuple(map(len, groups[i:j + 1])) in SHAPES:
+                    tries.append((len(digits) not in (16, 15), -len(digits), j, digits))
+            hit = next((t for t in sorted(tries) if card_ok(t[3])), None)
+            if hit:
+                found.add(hit[3])
+            i = hit[2] + 1 if hit else i + 1
+    return found
+
+
 def find(text):
     nric = {m for m in NRIC.findall(text.upper()) if nric_ok(m)}
-    cards = {re.sub(r"\D", "", m) for m in CARD.findall(text) if card_ok(m)}
-    return nric, cards
+    return nric, card_numbers(text)
 
 
 def scan(path, host=""):

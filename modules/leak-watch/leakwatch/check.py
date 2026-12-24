@@ -34,8 +34,11 @@ def seen(password, get=fetch):
 def plain_site(url):
     """The address without any sign-in details or query, which can hold secrets."""
     try:
-        p = urlsplit(url)
-        return f"{p.scheme}://{p.netloc.rsplit('@', 1)[-1]}{p.path}" if p.netloc else url.split("?")[0]
+        full = re.match(r"[A-Za-z][A-Za-z0-9+.-]*://", url)
+        p = urlsplit(url if full else "//" + url)      # "//" makes an address typed without https:// split the same way
+        if "@" in url:
+            p.port      # a "/", "?" or "#" inside the password splits it early; the bad port then gives "?" below
+        return (f"{p.scheme}://" if full else "") + p.netloc.rsplit('@', 1)[-1] + p.path
     except ValueError:
         return "?"
 

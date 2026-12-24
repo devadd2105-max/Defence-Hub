@@ -10,7 +10,7 @@ class Watcher:
         self.listening = None
 
     def report(self, p, severity, title, tech, ip=""):
-        key = (p["exe"], title, ip)
+        key = (p["exe"], title, ip, " ".join(p["cmd"]))     # a different command is a new alert
         if key in self.done or (self.allow and p["exe"].startswith(self.allow)):
             return
         self.done.add(key)

@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from leakwatch.check import check, read_export, seen
+from leakwatch.check import check, plain_site, read_export, seen
 
 H = hashlib.sha1(b"password").hexdigest().upper()
 
@@ -43,6 +43,16 @@ class T(unittest.TestCase):
             fh.write(b"url;username;password\nhttps://me:tok@a.example/?t=abc;me;caf\xe9123\n")
         self.assertEqual(read_export(p), [("https://a.example/", "me", "caf\u00e9123")])
         os.remove(p)
+
+
+class Regressions(unittest.TestCase):
+    def test_address_without_https_loses_sign_in_details(self):
+        self.assertEqual(plain_site("me:tok@a.example/x?t=abc"), "a.example/x")
+        self.assertEqual(plain_site("me:tok@a.example:8080/?next=https://b.example"), "a.example:8080/")
+        self.assertEqual(plain_site("https://me:tok@a.example/x?t=abc"), "https://a.example/x")
+        self.assertEqual(plain_site("My bank"), "My bank")
+        for url in ("me:pa/ss@a.example", "https://me:pa?ss@a.example", "me:pa#ss@a.example"):
+            self.assertEqual(plain_site(url), "?", url)
 
 
 if __name__ == "__main__":
