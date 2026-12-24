@@ -20,6 +20,15 @@ def statements(doc):
 
 
 def lint(name, text):
+    """Findings for one export. A file that cannot be read is itself reported, not a crash."""
+    try:
+        return _lint(name, text)
+    except (ValueError, RecursionError, AttributeError, TypeError, csv.Error):
+        return [make("medium", "An export could not be read, so it was not checked", "", entity=name, evidence=f"from {name}",
+                     next_step="Export it again and check nobody altered it.")]
+
+
+def _lint(name, text):
     out = []
 
     def alert(severity, title, tech, entity, step):

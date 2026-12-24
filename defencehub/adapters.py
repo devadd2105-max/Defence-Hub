@@ -82,7 +82,7 @@ def from_alert_lines(text, where, problems):
             continue
         try:
             a = json.loads(line)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
             problems.append(f"{where} line {n}: not JSON")
             continue
         if isinstance(a, dict) and a.get("schema") == SCHEMA:
@@ -198,7 +198,7 @@ def read(path, year=None, problems=None):
     if s.startswith("[") or s.startswith("{"):
         try:
             d = json.loads(s)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
             if s.startswith("{"):
                 return from_alert_lines(text, where, problems)
             problems.append(f"{where}: JSON could not be read")

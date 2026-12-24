@@ -62,6 +62,9 @@ def check(source, backups, max_age_hours=26, sample=50, state=None, seed=None):
         picks = random.Random(seed).sample(sorted(set(stable) & set(files)), min(sample, len(set(stable) & set(files))))
         wrong, scrambled = [], []
         for name in picks:
+            if files[name][0] != os.path.getsize(stable[name]):     # do not unpack a member of the wrong (or huge) size
+                wrong.append(name)
+                continue
             data = files[name][1]()
             with open(stable[name], "rb") as fh:
                 if hashlib.sha256(fh.read()).digest() != hashlib.sha256(data).digest():

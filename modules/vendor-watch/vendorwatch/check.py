@@ -7,8 +7,16 @@ from .alerts import make
 
 
 def rows(path):
-    with open(path, newline="", encoding="utf-8-sig") as fh:
-        return [{k.strip().lower(): (v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(fh)]
+    with open(path, newline="", encoding="utf-8-sig", errors="replace") as fh:
+        out, reader = [], csv.DictReader(fh)
+        while True:
+            try:
+                r = next(reader, None)
+            except csv.Error:                   # one broken row must not hide the rest
+                continue
+            if r is None:
+                return out
+            out.append({k.strip().lower(): (v or "").strip() for k, v in r.items() if k and isinstance(v, (str, type(None)))})
 
 
 def yes(v):
