@@ -14,7 +14,7 @@
 | cloud | Cloud-Lint |  |
 | recovery | Backup-Check |  |
 | intel | ATTACK-Assistant |  |
-| response | Reflex, Live-Watch |  |
+| response | Reflex, Live-Watch, Data-Guard |  |
 | message | Scam-Check |  |
 | device | Lock-Check, Phone-Check |  |
 
@@ -31,7 +31,7 @@
 | Credential Access | Access-Audit, File-Sentry, Hop-Watch, Host-Watch, Log-Lens, Login-Shield, Packet-Trail, Wire-Watch | Harden-Check, Leak-Watch, Phone-Check, Secret-Sweep, Web-Guard |
 | Discovery | Front-Gate, Host-Watch, Packet-Trail, Wire-Watch | Harden-Check |
 | Lateral Movement | Hop-Watch | Harden-Check |
-| Collection | Host-Watch, Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Phone-Check, Web-Guard |
+| Collection | Data-Guard, Host-Watch, Packet-Trail | Cloud-Lint, Data-Sweep, Harden-Check, Phone-Check, Web-Guard |
 | Command And Control | Domain-Sift, File-Sentry, Host-Watch, Packet-Trail, Proc-Sentry, Wire-Watch | Harden-Check |
 | Exfiltration | Packet-Trail, Wire-Watch | - |
 | Impact | Backup-Check, File-Sentry, Flood-Watch | Harden-Check |
@@ -81,3 +81,4 @@ Not covered by any tool:
 | [Leak-Watch](https://github.com/devadd2105-max/Leak-Watch) | identity | a password, or a password manager's export | Checked against the live breach service | It cannot see whether your email address or personal details are being sold; A password that is not listed can still be stolen or guessed; A password manager's export holds everything in plain text |
 | [Lock-Check](https://github.com/devadd2105-max/Lock-Check) | device | a computer's own settings | 4 settings read on Windows, macOS and Linux | It cannot stop a theft, find the device or wipe it; Screen lock on macOS, and automatic sign-in and firewall on Linux, are not read yet; Encryption does not protect a computer that is stolen while unlocked |
 | [Phone-Check](https://github.com/devadd2105-max/Phone-Check) | device | an Android phone over adb | Tested on an emulator, not a physical phone | Android only; It does not scan for malware; Tested on an emulator and sample readings, not on a physical phone |
+| [Data-Guard](https://github.com/devadd2105-max/Defence-Hub) | response | the replies a site sends out | Cut the records taken in a practice attack run (see reports/live-attack-test.md) | An attacker under the limits still gets records; Encoded records pass unseen; A real bulk export is held too |

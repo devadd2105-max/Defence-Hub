@@ -758,6 +758,24 @@
    "techniques": [
     "T1056"
    ]
+  },
+  {
+   "tool": "Data-Guard",
+   "layer": "response",
+   "sees": "the replies a site sends out",
+   "repo": "devadd2105-max/Defence-Hub",
+   "page": "https://github.com/devadd2105-max/Defence-Hub/tree/main/modules/data-guard",
+   "results": [
+    "Cut the records taken in a practice attack run (see reports/live-attack-test.md)"
+   ],
+   "limits": [
+    "An attacker under the limits still gets records",
+    "Encoded records pass unseen",
+    "A real bulk export is held too"
+   ],
+   "techniques": [
+    "T1213"
+   ]
   }
  ]
 }

@@ -6,7 +6,7 @@
 
 # Defence-Hub
 
-The centre of thirty defensive tools: it takes their alerts, joins them into incidents on a [MITRE ATT&CK](https://attack.mitre.org) timeline, ranks them, and shows them on one dashboard along with weaknesses, tool activity and **what is not covered**. Eighteen tools live in their own repositories; seven more live in [`modules/`](modules) and also run on their own.
+The centre of thirty-one defensive tools: it takes their alerts, joins them into incidents on a [MITRE ATT&CK](https://attack.mitre.org) timeline, ranks them, and shows them on one dashboard along with weaknesses, tool activity and **what is not covered**. Eighteen tools live in their own repositories; seven more live in [`modules/`](modules) and also run on their own.
 
 The idea is **defence in depth**. No single tool is enough and no set of tools makes a system impenetrable. What the set gives you is more than one chance to notice an attacker, and a way to see that the failed sign-ins, the new SSH key and the port scan were one person.
 
@@ -35,12 +35,15 @@ Three of the eighteen tools act while an attack happens: **Front-Gate** refuses 
 | [data-sweep](modules/data-sweep) | NRIC and card numbers lying in files | `python3 -m datasweep samples/` |
 | [flood-watch](modules/flood-watch) | Request floods in web logs | `python3 -m floodwatch samples/access.log` |
 | [drill-range](modules/drill-range) | Harmless attack drills with a scoreboard | `sudo python3 drill.py` |
+| [data-guard](modules/data-guard) | Stops personal records leaving a site in bulk | `python3 -m dataguard serve --backend URL` |
 | [scam-check](modules/scam-check) | Scam signs in a message | `python3 -m scamcheck samples/parcel.txt` |
 | [leak-watch](modules/leak-watch) | Breached and reused passwords | `python3 -m leakwatch` |
 | [lock-check](modules/lock-check) | What a thief would get from a lost computer | `python3 -m lockcheck` |
 | [phone-check](modules/phone-check) | Spying and takeover risks on an Android phone | `python3 -m phonecheck` |
 
 Most modules take `--out ../../alerts/NAME.jsonl`. For the four newest, redirect their output there instead (`scam-check` needs `--json`).
+
+A practice attack on a weak shop, with and without the live tools: [reports/live-attack-test.md](reports/live-attack-test.md).
 
 ## The tools it reads
 
