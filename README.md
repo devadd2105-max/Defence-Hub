@@ -6,7 +6,7 @@
 
 # Defence-Hub
 
-The centre of twenty-five defensive tools: it takes their alerts, joins them into incidents on a [MITRE ATT&CK](https://attack.mitre.org) timeline, ranks them, and shows them on one dashboard along with weaknesses, tool activity and **what is not covered**. Eighteen tools live in their own repositories; seven more live in [`modules/`](modules) and also run on their own.
+The centre of thirty defensive tools: it takes their alerts, joins them into incidents on a [MITRE ATT&CK](https://attack.mitre.org) timeline, ranks them, and shows them on one dashboard along with weaknesses, tool activity and **what is not covered**. Eighteen tools live in their own repositories; seven more live in [`modules/`](modules) and also run on their own.
 
 The idea is **defence in depth**. No single tool is enough and no set of tools makes a system impenetrable. What the set gives you is more than one chance to notice an attacker, and a way to see that the failed sign-ins, the new SSH key and the port scan were one person.
 
@@ -35,8 +35,12 @@ Three of the eighteen tools act while an attack happens: **Front-Gate** refuses 
 | [data-sweep](modules/data-sweep) | NRIC and card numbers lying in files | `python3 -m datasweep samples/` |
 | [flood-watch](modules/flood-watch) | Request floods in web logs | `python3 -m floodwatch samples/access.log` |
 | [drill-range](modules/drill-range) | Harmless attack drills with a scoreboard | `sudo python3 drill.py` |
+| [scam-check](modules/scam-check) | Scam signs in a message | `python3 -m scamcheck samples/parcel.txt` |
+| [leak-watch](modules/leak-watch) | Breached and reused passwords | `python3 -m leakwatch` |
+| [lock-check](modules/lock-check) | What a thief would get from a lost computer | `python3 -m lockcheck` |
+| [phone-check](modules/phone-check) | Spying and takeover risks on an Android phone | `python3 -m phonecheck` |
 
-Add `--out ../../alerts/NAME.jsonl` to a module to send its findings to the dashboard.
+Most modules take `--out ../../alerts/NAME.jsonl`. For the four newest, redirect their output there instead (`scam-check` needs `--json`).
 
 ## The tools it reads
 
@@ -105,7 +109,7 @@ Practice weeks have 30 to 60 machines, a week of noise and one to five planted a
 
 ## Coverage
 
-[reports/threats.md](reports/threats.md) goes through 17 kinds of incident: **13 have at least one tool and 4 have none** (phone and message scams, phones, physical theft, leaked data being sold). "Has a tool" does not mean stopped. Most are detected or made less likely, and a supplier breach or a well-funded attacker can still get through. The ATT&CK map is in [reports/coverage.md](reports/coverage.md).
+[reports/threats.md](reports/threats.md) goes through 17 kinds of incident. **All 17 now have at least one tool, but none is fully solved.** Four of them rest on narrow tools added last: Scam-Check reads only a message you paste in, Phone-Check covers Android only, Lock-Check cannot stop a theft, and Leak-Watch checks passwords, not personal details. Most kinds are detected or made less likely, not stopped. The ATT&CK map is in [reports/coverage.md](reports/coverage.md).
 
 ## Limits
 

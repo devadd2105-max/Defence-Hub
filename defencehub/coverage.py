@@ -8,8 +8,9 @@ from . import attack
 
 # Tools that find weaknesses before an attack (settings, secrets, old packages, headers, firewall rules)
 # rather than signs of one happening.
-PREVENT = {"harden-check", "secret-sweep", "dep-audit", "web-guard", "firewall-lint", "cloud-lint", "vendor-watch", "data-sweep"}
-LAYERS = ["network", "dns", "email", "endpoint", "host-config", "identity", "web", "code", "dependencies", "cloud", "recovery", "intel", "response"]
+PREVENT = {"harden-check", "secret-sweep", "dep-audit", "web-guard", "firewall-lint", "cloud-lint", "vendor-watch", "data-sweep",
+           "leak-watch", "lock-check", "phone-check"}
+LAYERS = ["network", "dns", "email", "endpoint", "host-config", "identity", "web", "code", "dependencies", "cloud", "recovery", "intel", "response", "message", "device"]
 # Tools that stop an attack while it is happening, and what they stop.
 LIVE = [("Front-Gate", "web attacks, refused before they reach the site"),
         ("Login-Shield", "password guessing, blocked at the server's firewall after the line is crossed"),
@@ -17,8 +18,8 @@ LIVE = [("Front-Gate", "web attacks, refused before they reach the site"),
 NOT_COVERED = [
     ("recovery", "Backup-Check tests that a backup restores. Nothing rebuilds a machine or recovers files without a good backup."),
     ("cloud", "Cloud-Lint reads AWS exports when you run it. There is no live cloud monitoring."),
-    ("mobile", "Phones and tablets are not covered."),
-    ("people", "Calls, messages, training and reporting habits are outside what software here can check."),
+    ("mobile", "Phone-Check reads an Android phone's settings when you plug it in. iPhones and tablets are not covered."),
+    ("people", "Scam-Check reads a message you paste in. Calls, training and reporting habits are outside what software here can check."),
 ]
 
 

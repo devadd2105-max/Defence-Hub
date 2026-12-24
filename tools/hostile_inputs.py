@@ -45,6 +45,8 @@ T={ # tool: (cwd, argv-before, wants_dir, argv-after)
  'cloud-lint':(M+'/cloud-lint',['cloudlint'],False,[]),
  'data-sweep':(M+'/data-sweep',['datasweep'],True,[]),
  'vendor-watch':(M+'/vendor-watch',['vendorwatch','--accounts'],False,[]),
+ 'scam-check':(M+'/scam-check',['scamcheck'],False,[]),
+ 'phone-check':(M+'/phone-check',['phonecheck','--facts'],False,[]),
 }
 def limit(): resource.setrlimit(resource.RLIMIT_AS,(2_000_000_000,)*2)
 res={}

@@ -5,9 +5,9 @@ No set of tools makes a system impenetrable. This table says where each kind sta
 | Kind of incident | What the set can do | Tools | Also do this | What gets through |
 |---|---|---|---|---|
 | Ransomware | detects, reduces | File-Sentry, Proc-Sentry, Host-Watch, Backup-Check, Harden-Check, Reflex | Keep one backup offline. Practise restoring it. | It detects encryption after it starts and does not undo it. |
-| Stolen or guessed passwords | stops, detects | Login-Shield, Access-Audit, Log-Lens, Vendor-Watch, Reflex | Turn on MFA everywhere. | A correct password used slowly from a normal-looking place can pass. |
+| Stolen or guessed passwords | stops, detects | Login-Shield, Access-Audit, Log-Lens, Vendor-Watch, Leak-Watch, Reflex | Turn on MFA everywhere. | A correct password used slowly from a normal-looking place can pass. |
 | Phishing and payment fraud | detects | Mail-Trace, Domain-Sift, Access-Audit | Confirm any payment change by phone on a known number. | It checks saved emails and does not stop one arriving. |
-| Phone and message scams | none | - | Never read out a one-time code. Call back on a number you already have. | No tool here sees calls, SMS or chat apps. |
+| Phone and message scams | detects | Scam-Check | Never read out a one-time code. Call back on a number you already have. | It reads only what you paste in. Calls are not seen, and polite early messages pass. |
 | Web application attacks | stops, detects, reduces | Front-Gate, Web-Guard, Log-Lens, Proc-Sentry, Host-Watch | Fix the flaw in the code. A filter in front is a second line. | New or disguised attacks can get through a filter. |
 | Unpatched software and zero-days | reduces, detects | Dep-Audit, Harden-Check, Proc-Sentry, Host-Watch | Update quickly and switch off what you do not use. | An unknown flaw has no entry to match. Only what follows it may be seen. |
 | Supplier or vendor breach | reduces | Vendor-Watch, Data-Sweep | Give suppliers less data and require MFA and breach notice. | Nothing here can see inside a supplier. |
@@ -18,8 +18,8 @@ No set of tools makes a system impenetrable. This table says where each kind sta
 | Human error (wrong recipient, published file) | reduces | Secret-Sweep, Data-Sweep, Cloud-Lint | Check recipients and use link sharing with expiry. | Sending the wrong file to a person is not seen. |
 | Request floods (DDoS) | detects | Flood-Watch | Use a provider with flood protection. | It cannot absorb traffic. |
 | Long-term state-backed intrusion | detects | Hop-Watch, Packet-Trail, Proc-Sentry, Host-Watch, Domain-Sift | Keep logs for months and review them. | A careful, well-funded attacker can stay under every threshold. |
-| Lost, stolen or compromised phones | none | - | Screen lock, encryption, updates and remote wipe. | Phones are not covered. |
-| Theft of physical devices or media | none | - | Encrypt disks and lock things away. | No tool here covers physical security. |
-| Leaked data being sold | none | - | Change exposed passwords and watch for scams using the data. | Nothing monitors breach sites. |
+| Lost, stolen or compromised phones | reduces, detects | Phone-Check | Screen lock, updates and remote wipe. | Android only. It does not scan for malware or find a lost phone. |
+| Theft of physical devices or media | reduces | Lock-Check | Encrypt disks and lock things away. | It cannot stop a theft, find a device or wipe it. |
+| Leaked data being sold | reduces | Leak-Watch | Change exposed passwords and watch for scams using the data. | Passwords only. Nothing watches for your email or personal details. |
 
-17 kinds: 13 with at least one tool, 4 with none.
+17 kinds: 17 with at least one tool, 0 with none.

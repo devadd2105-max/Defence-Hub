@@ -3,7 +3,7 @@
 One JSON object per line ("defence-alert/1"):
   schema     "defence-alert/1"
   tool       which tool raised it, e.g. "file-sentry"
-  layer      network | dns | email | endpoint | host-config | identity | code | dependencies | web | intel
+  layer      network | dns | email | endpoint | host-config | identity | code | dependencies | web | intel | message | device
   time       when it happened (ISO 8601, UTC) or when the check ran
   severity   high | medium | low
   title      one line in plain words

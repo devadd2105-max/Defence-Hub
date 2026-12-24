@@ -685,6 +685,79 @@
     "T1685.005",
     "T1686.003"
    ]
+  },
+  {
+   "tool": "Scam-Check",
+   "layer": "message",
+   "sees": "an SMS or chat message you paste in",
+   "repo": "devadd2105-max/Scam-Check",
+   "page": "https://devadd2105-max.github.io/Scam-Check/",
+   "results": [
+    "15/15 invented test messages (not real ones)"
+   ],
+   "limits": [
+    "It has not been measured on real scam messages",
+    "A polite message with no link and no request yet, the usual start of a long con, passes",
+    "English only, and it knows only the brands listed in the code",
+    "It cannot read calls, and it does not watch your phone"
+   ],
+   "techniques": [
+    "T1566"
+   ]
+  },
+  {
+   "tool": "Leak-Watch",
+   "layer": "identity",
+   "sees": "a password, or a password manager's export",
+   "repo": "devadd2105-max/Leak-Watch",
+   "page": "https://devadd2105-max.github.io/Leak-Watch/",
+   "results": [
+    "Checked against the live breach service"
+   ],
+   "limits": [
+    "It cannot see whether your email address or personal details are being sold",
+    "A password that is not listed can still be stolen or guessed",
+    "A password manager's export holds everything in plain text"
+   ],
+   "techniques": [
+    "T1110",
+    "T1110.004"
+   ]
+  },
+  {
+   "tool": "Lock-Check",
+   "layer": "device",
+   "sees": "a computer's own settings",
+   "repo": "devadd2105-max/Lock-Check",
+   "page": "https://devadd2105-max.github.io/Lock-Check/",
+   "results": [
+    "4 settings read on Windows, macOS and Linux"
+   ],
+   "limits": [
+    "It cannot stop a theft, find the device or wipe it",
+    "Screen lock on macOS, and automatic sign-in and firewall on Linux, are not read yet",
+    "Encryption does not protect a computer that is stolen while unlocked"
+   ],
+   "techniques": []
+  },
+  {
+   "tool": "Phone-Check",
+   "layer": "device",
+   "sees": "an Android phone over adb",
+   "repo": "devadd2105-max/Phone-Check",
+   "page": "https://devadd2105-max.github.io/Phone-Check/",
+   "results": [
+    "Tested on an emulator, not a physical phone"
+   ],
+   "limits": [
+    "Android only",
+    "It does not scan for malware",
+    "Tested on an emulator and sample readings, not on a physical phone",
+    "Makers' own apps may show as not from a store"
+   ],
+   "techniques": [
+    "T1056"
+   ]
   }
  ]
 }

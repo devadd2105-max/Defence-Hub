@@ -1,0 +1,79 @@
+"""Check an Android phone's safety settings through adb. Reads only; changes nothing on the phone."""
+import re
+import subprocess
+from datetime import date
+
+from .alerts import make
+
+COMMANDS = {
+    "patch": "getprop ro.build.version.security_patch",
+    "adb_wifi": "settings get global adb_wifi_enabled",
+    "accessibility": "settings get secure enabled_accessibility_services",
+    "listeners": "settings get secure enabled_notification_listeners",
+    "packages": "pm list packages -3 -i",
+    "admins": "dumpsys device_policy",
+    "lock_disabled": "locksettings get-disabled",
+    "encryption": "getprop ro.crypto.state",
+}
+STORES = {"com.android.vending", "com.sec.android.app.samsungapps", "com.huawei.appmarket", "com.xiaomi.mipicks",
+          "com.amazon.venezia", "com.heytap.market", "com.oppo.market", "com.vivo.appstore"}
+# Names starting like this are the phone maker's or Google's own services.
+TRUSTED = ("com.google.", "com.android.", "com.samsung.", "com.sec.")
+
+
+def collect(adb="adb"):
+    facts = {}
+    for key, cmd in COMMANDS.items():
+        p = subprocess.run([adb, "shell", cmd], capture_output=True, text=True, errors="replace", timeout=60)
+        facts[key] = p.stdout.strip() if p.returncode == 0 else None
+    if all(v is None for v in facts.values()):
+        raise RuntimeError("adb could not read the phone. Is USB debugging allowed on it?")
+    return facts
+
+
+def services(text):
+    return [s.split("/")[0] for s in (text or "").split(":") if "/" in s]
+
+
+def check(facts, today=None):
+    today, out = today or date.today(), []
+
+    def alert(sev, title, step, entity="phone", tech=""):
+        out.append(make(sev, title, tech, entity=entity, next_step=step))
+
+    try:
+        days = (today - date.fromisoformat((facts.get("patch") or "").strip())).days
+        if days > 180:
+            alert("high", f"Security updates are {days // 30} months old", "Update now. If no update is offered, plan to replace the phone.")
+        elif days > 90:
+            alert("medium", f"Security updates are {days // 30} months old", "Check for a system update.")
+    except ValueError:
+        pass
+    outside = {}
+    for m in re.finditer(r"^package:(\S+)\s+installer=(\S+)", facts.get("packages") or "", re.M):
+        if m.group(2) not in STORES and not m.group(1).startswith(TRUSTED):
+            outside[m.group(1)] = m.group(2)
+    powers = {}
+    for key, what in (("accessibility", "control the screen"), ("listeners", "read your notifications, including one-time codes")):
+        for app in services(facts.get(key)):
+            if not app.startswith(TRUSTED):
+                powers.setdefault(app, []).append(what)
+    for app, what in powers.items():
+        sev = "high" if app in outside else "medium"
+        alert(sev, "An app can " + " and ".join(what), "Remove that permission unless you chose it and know why.", app, "T1056")
+    for app in outside:
+        alert("medium", "App was not installed from an app store", "Uninstall it unless you know exactly where it came from.", app)
+    for app in dict.fromkeys(re.findall(r"ComponentInfo\{([\w.]+)/|^\s+([a-z][\w]*(?:\.\w+)+)/[\w.$]+:\s*$", facts.get("admins") or "", re.M)):
+        name = app[0] or app[1]
+        if not name.startswith(TRUSTED):
+            alert("medium", "An app is a device administrator", "Remove it unless it is your work or school's.", name)
+    if (facts.get("lock_disabled") or "").strip() == "true":
+        alert("high", "No screen lock", "Set a PIN or password.")
+    if (facts.get("adb_wifi") or "").strip() == "1":
+        alert("medium", "Wireless debugging is on", "Turn it off in Developer options.")
+    if (facts.get("encryption") or "").strip() == "unencrypted":
+        alert("high", "Storage is not encrypted", "Turn encryption on in security settings.")
+    unread = [k for k in COMMANDS if facts.get(k) is None]
+    if unread:
+        alert("low", "Not checked: " + ", ".join(unread), "Look at these settings on the phone yourself.")
+    return out
