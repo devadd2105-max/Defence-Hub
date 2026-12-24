@@ -11,7 +11,7 @@ python3 -m unittest discover -s tests
 It reports: programs and scripts run from temporary folders, programs running from memory or deleted files, a server program starting a shell, shells wired to the network, downloads piped into a shell, erasing of history or logs, new listening ports, and connections out from temporary-folder programs.
 
 ## How it sees things
-It uses the kernel's process-event feed (netlink), which needs root. Without root it polls `/proc` and can miss short programs. `ebpf/procsentry.bt` is an eBPF version of the event feed. **The eBPF script compiles but has never been run**, because the machine it was written on does not allow loading eBPF.
+It uses the kernel's process-event feed (netlink), which needs root. Without root it polls `/proc` and can miss short programs. `ebpf/procsentry.bt` is an eBPF version of the event feed. It has been loaded once, in a virtual machine on Linux 6.8 (x86_64) with bpftrace 0.20, where it reported a program start and a TCP connection. It only prints what it sees and does not send alerts to the hub. Other kernels are untested.
 
 ## Limits
 - A program that exits within a few milliseconds can be gone before its details are read.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bpftrace
 // An eBPF view of the same events: every program start and every outgoing connection attempt.
-// UNTESTED: it has not been loaded into a live kernel. Run as root:  sudo bpftrace procsentry.bt
+// Tested once: bpftrace 0.20 on Linux 6.8 (x86_64, virtual machine). It loaded and reported a program start
+// and a TCP connection. It only prints; it does not feed the hub.  Run as root:  sudo bpftrace procsentry.bt
 tracepoint:sched:sched_process_exec { printf("exec pid=%d uid=%d comm=%s file=%s\n", pid, uid, comm, str(args->filename)); }
 tracepoint:sock:inet_sock_set_state /args->newstate == 2/ { printf("connect pid=%d comm=%s dport=%d\n", pid, comm, args->dport); }

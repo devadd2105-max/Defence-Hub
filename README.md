@@ -98,6 +98,10 @@ Practice weeks have 30 to 60 machines, a week of noise and one to five planted a
 
 **On the older tools' own outputs** ([reports/from-the-tools.md](reports/from-the-tools.md)): 273 alerts from 14 tools became 43 incidents, none labelled "likely attack", which is right because the samples come from unrelated made-up networks.
 
+**Public attack data.** On [OTRF's recordings](reports/public-data.md) the Windows-log tools raised an alert on 26 of 29 lateral movement recordings, but on only 15 of 89 recordings none of the tools had been scored on. Persistence, execution and defense evasion on Windows machines are the biggest gap.
+
+**Asset list.** `python3 -m defencehub assets LOGS... --out assets.csv` builds it from Sysmon, sign-in and DHCP logs. How the joining works: [docs/correlation-engine.md](docs/correlation-engine.md).
+
 ## Coverage
 
 [reports/threats.md](reports/threats.md) goes through 17 kinds of incident: **13 have at least one tool and 4 have none** (phone and message scams, phones, physical theft, leaked data being sold). "Has a tool" does not mean stopped. Most are detected or made less likely, and a supplier breach or a well-funded attacker can still get through. The ATT&CK map is in [reports/coverage.md](reports/coverage.md).
@@ -105,9 +109,9 @@ Practice weeks have 30 to 60 machines, a week of noise and one to five planted a
 ## Limits
 
 - **Not impenetrable.** It gives more than one chance to notice an attacker, and nothing more than that.
-- **It needs an asset list** to join names to addresses.
-- **The practice data is simulated.** Nothing here has been tested against a real attacker or a real network.
-- **The eBPF script in proc-sentry compiles but has never been run.**
+- **Joining names to addresses needs an asset list.** `assets` builds one only from what Sysmon, sign-in and DHCP logs record; read it before relying on it.
+- **The scores above come from simulated data.** On public lab recordings the results are much weaker ([reports/public-data.md](reports/public-data.md)). Nothing has been tested on a live network.
+- **The eBPF script in proc-sentry has been run once**, in a virtual machine. It only prints; it does not feed the hub.
 - **The dashboard is for one machine.** It listens on 127.0.0.1 and re-joins the latest 5,000 alerts when something changes.
 - **Scores are rules of thumb**, not probabilities.
 

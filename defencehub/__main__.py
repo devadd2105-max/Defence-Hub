@@ -1,6 +1,7 @@
 """defence-hub: joins the alerts of every tool in the set into incident timelines, and shows what
 the set covers and what it does not.
 
+  python3 -m defencehub assets LOGS... [--out assets.csv]
   python3 -m defencehub run PATH... [--assets assets.csv] [--window 24] [--spread 6] [--ignore KEY]
                                     [--year 2026] [--format text|md|json|html]
   python3 -m defencehub coverage [PATH...] [--format md|text|html]
@@ -16,7 +17,7 @@ import json
 import sys
 from datetime import timedelta
 
-from . import adapters, correlate, coverage, dashboard, evaluate, graph, hard_cases, report, simulate, threats, unseen_cases
+from . import adapters, assetlist, correlate, coverage, dashboard, evaluate, graph, hard_cases, report, simulate, threats, unseen_cases
 
 
 ENGINES = {"graph": graph, "simple": correlate}
@@ -25,6 +26,9 @@ ENGINES = {"graph": graph, "simple": correlate}
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="defence-hub", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    al = sub.add_parser("assets", help="build the asset list from Windows event and DHCP logs")
+    al.add_argument("paths", nargs="+")
+    al.add_argument("--out", help="write the CSV here (default: print it)")
     r = sub.add_parser("run", help="join alerts into incidents")
     r.add_argument("paths", nargs="+")
     r.add_argument("--assets", help="CSV with columns host, ips, users: names that are the same machine")
@@ -57,6 +61,17 @@ def main(argv=None):
     d.add_argument("--demo", metavar="FILE", help="write one self-contained demo page instead of serving")
     sub.add_parser("threats", help="what the set does against each kind of incident")
     a = ap.parse_args(argv)
+    if a.cmd == "assets":
+        rows, dropped = assetlist.build(a.paths)
+        if a.out:
+            with open(a.out, "w", newline="") as fh:
+                assetlist.write(rows, fh)
+        else:
+            assetlist.write(rows, sys.stdout)
+        for d in dropped:
+            print("left out: " + d, file=sys.stderr)
+        print(f"{len(rows)} machines listed, {len(dropped)} entries left out. Read it before relying on it.", file=sys.stderr)
+        return 0
     if a.cmd == "threats":
         print(threats.markdown(), end="")
         return 0
