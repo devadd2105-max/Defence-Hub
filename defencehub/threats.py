@@ -8,7 +8,7 @@ THREATS = [
      "Keep one backup offline. Practise restoring it.", "It detects encryption after it starts and does not undo it."),
     ("Stolen or guessed passwords", ["stops", "detects"], ["Login-Shield", "Access-Audit", "Log-Lens", "Vendor-Watch", "Leak-Watch", "Reflex"],
      "Turn on MFA everywhere.", "A correct password used slowly from a normal-looking place can pass."),
-    ("Phishing and payment fraud", ["detects"], ["Mail-Trace", "Domain-Sift", "Access-Audit"],
+    ("Phishing and payment fraud", ["detects"], ["Mail-Trace", "Access-Audit"],
      "Confirm any payment change by phone on a known number.", "It checks saved emails and does not stop one arriving."),
     ("Phone and message scams", ["detects"], ["Scam-Check"],
      "Never read out a one-time code. Call back on a number you already have.", "It reads only what you paste in. Calls are not seen, and polite early messages pass."),

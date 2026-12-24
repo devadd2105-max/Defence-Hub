@@ -6,7 +6,7 @@ No set of tools makes a system impenetrable. This table says where each kind sta
 |---|---|---|---|---|
 | Ransomware | detects, reduces | File-Sentry, Proc-Sentry, Host-Watch, Backup-Check, Harden-Check, Reflex | Keep one backup offline. Practise restoring it. | It detects encryption after it starts and does not undo it. |
 | Stolen or guessed passwords | stops, detects | Login-Shield, Access-Audit, Log-Lens, Vendor-Watch, Leak-Watch, Reflex | Turn on MFA everywhere. | A correct password used slowly from a normal-looking place can pass. |
-| Phishing and payment fraud | detects | Mail-Trace, Domain-Sift, Access-Audit | Confirm any payment change by phone on a known number. | It checks saved emails and does not stop one arriving. |
+| Phishing and payment fraud | detects | Mail-Trace, Access-Audit | Confirm any payment change by phone on a known number. | It checks saved emails and does not stop one arriving. |
 | Phone and message scams | detects | Scam-Check | Never read out a one-time code. Call back on a number you already have. | It reads only what you paste in. Calls are not seen, and polite early messages pass. |
 | Web application attacks | stops, detects, reduces | Front-Gate, Web-Guard, Log-Lens, Proc-Sentry, Host-Watch | Fix the flaw in the code. A filter in front is a second line. | New or disguised attacks can get through a filter. |
 | Unpatched software and zero-days | reduces, detects | Dep-Audit, Harden-Check, Proc-Sentry, Host-Watch | Update quickly and switch off what you do not use. | An unknown flaw has no entry to match. Only what follows it may be seen. |
