@@ -54,12 +54,12 @@ A practice attack on a weak shop, with and without the live tools: [reports/live
 | email | [Mail-Trace](https://github.com/devadd2105-max/Mail-Trace) | saved emails |
 | endpoint | [Safe-Triage](https://github.com/devadd2105-max/Safe-Triage), [File-Sentry](https://github.com/devadd2105-max/File-Sentry) | Windows programs (never run), file changes |
 | host-config | [Harden-Check](https://github.com/devadd2105-max/Harden-Check) | a Linux machine's settings |
-| identity | [Access-Audit](https://github.com/devadd2105-max/Access-Audit), [Log-Lens](https://github.com/devadd2105-max/Log-Lens), [Hop-Watch](https://github.com/devadd2105-max/Hop-Watch), [Login-Shield](https://github.com/devadd2105-max/Login-Shield) | sign-in logs, SSH and web logs, movement between machines, sign-ins as they happen |
-| web | [Web-Guard](https://github.com/devadd2105-max/Web-Guard), [Front-Gate](https://github.com/devadd2105-max/Front-Gate) | saved web responses and certificates, live web requests |
+| identity | [Access-Audit](https://github.com/devadd2105-max/Access-Audit), [Log-Lens](https://github.com/devadd2105-max/Log-Lens), Hop-Watch (private), Login-Shield (private) | sign-in logs, SSH and web logs, movement between machines, sign-ins as they happen |
+| web | [Web-Guard](https://github.com/devadd2105-max/Web-Guard), Front-Gate (private) | saved web responses and certificates, live web requests |
 | code | [Secret-Sweep](https://github.com/devadd2105-max/Secret-Sweep) | code and config files |
 | dependencies | [Dep-Audit](https://github.com/devadd2105-max/Dep-Audit) | lock files and requirements |
 | intel | [ATTACK-Assistant](https://github.com/devadd2105-max/ATTACK-Assistant) | its ATT&CK data names every technique on the timeline |
-| response | [Reflex](https://github.com/devadd2105-max/Reflex) | the other tools' alerts, which it turns into firewall blocks or locked accounts |
+| response | Reflex (private) | the other tools' alerts, which it turns into firewall blocks or locked accounts |
 
 Tools that write `defence-alert/1` lines are read directly. For the older tools, small readers turn their own JSON or text reports into alerts (see `defencehub/adapters.py`). A reader can only pass on what the report holds: Log-Lens reports name no machine, and name the account only for a sign-in that followed failures; Safe-Triage reports carry no time or machine. A Wire-Watch time with no zone is read as Singapore time, unless the report says `Times are UTC.`
 
